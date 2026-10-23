@@ -36,6 +36,15 @@ Der Regler „mehr Paare ↔ nur sichere“ verschiebt die Schwelle.
   „Vorher-Nachher“: `01 Küchenhaube vorher.jpg`, `01 Küchenhaube nachher.jpg` … iPhone-HEIC wird als JPG
   gespeichert. Ein vorhandener Vorher-Nachher-Unterordner wird beim Einlesen übersprungen.
 
+## Bemerkungen und Bericht weiterbearbeiten
+
+- Unter der Bezeichnung jedes Paars gibt es ein eigenes Feld „Bemerkung“ (z.B. „Kalkablagerungen – lassen sich nicht
+  entfernen“). Sie erscheint im PDF unter der Bezeichnung und als `Bemerkungen.txt` im Vorher-Nachher-Ordner.
+- Vorschläge für Bezeichnungen und Bemerkungen pflegt man von Hand über den Knopf „Bezeichnungen“.
+- Der PDF-Bericht enthält unsichtbar die Arbeitsdaten (Paare, Bezeichnungen, Bemerkungen, Reihenfolge).
+  „Bericht (PDF) öffnen“ oder PDF hineinziehen → alles ist wieder da. Danach den Objektordner dazunehmen →
+  „Hinzufügen“: die Paare aus dem Bericht bleiben, neue Fotos werden zugeordnet, doppelte werden erkannt.
+
 ## Speichern
 
 - **PDF-Bericht**: zwei Paare pro A4-Seite, Vorher links, Nachher rechts, mit Überschrift, Objekt, Datum.

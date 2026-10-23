@@ -73,6 +73,11 @@ button { font: inherit; }
 .paar { background: #fff; border-radius: 14px; border: 2px solid transparent; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 10px; }
 .paar.pruefen { border-color: #f3c47a; background: #fffcf6; }
 .paar.gewaehlt { border-color: var(--accent); background: #f2fbf9; }
+.bemerkung { display: block; width: 100%; height: 32px; margin: -2px 0 8px; border: 1px dashed var(--line); border-radius: 8px; padding: 0 8px;
+  font: inherit; font-size: 13px; background: transparent; color: var(--text); }
+.bemerkung::placeholder { color: #a3abb7; font-style: italic; }
+.bemerkung:focus { outline: none; border-style: solid; border-color: var(--accent); background: #fff; }
+.bemerkung:not(:placeholder-shown) { border-style: solid; background: #fff8e8; border-color: #f0d9a8; }
 .stern { height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--muted);
   font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
 .stern svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linejoin: round; }
@@ -156,10 +161,12 @@ dialog .knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 #bezMenu button.bearbeiten { background: #fff; color: var(--accent); border-style: dashed; }
 .bezNeu { display: flex; gap: 8px; margin: 12px 0; }
 .bezNeu input { flex: 1; }
-#bezListe { display: flex; flex-wrap: wrap; gap: 6px; max-height: 300px; overflow-y: auto; }
-#bezListe span { display: inline-flex; align-items: center; gap: 4px; background: #f4f6f8; border: 1px solid var(--line); border-radius: 8px; padding: 5px 4px 5px 10px; font-size: 14px; }
-#bezListe button { border: 0; background: transparent; color: var(--danger); font-size: 16px; cursor: pointer; padding: 0 6px; border-radius: 6px; }
-#bezListe button:hover { background: #fdecec; }
+dialog h4 { margin: 18px 0 0; font-size: 15px; }
+.btn.klein { height: 32px; font-size: 12px; margin-top: 8px; }
+.vliste { display: flex; flex-wrap: wrap; gap: 6px; max-height: 220px; overflow-y: auto; }
+.vliste span { display: inline-flex; align-items: center; gap: 4px; background: #f4f6f8; border: 1px solid var(--line); border-radius: 8px; padding: 5px 4px 5px 10px; font-size: 14px; }
+.vliste button { border: 0; background: transparent; color: var(--danger); font-size: 16px; cursor: pointer; padding: 0 6px; border-radius: 6px; }
+.vliste button:hover { background: #fdecec; }
 dialog .klein { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.5; }
 #exportStatus { font-size: 13px; color: var(--accent); margin-top: 10px; min-height: 18px; }
 
@@ -181,7 +188,7 @@ dialog .klein { font-size: 12px; color: var(--muted); margin-top: 12px; line-hei
   <button class="btn" id="bFotos"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Fotos<span class="lang">&nbsp;wählen</span></button>
   <button class="btn" id="bInstall" hidden><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 8v7M9 12l3 3 3-3"/></svg>Als App installieren</button>
   <div class="spacer"></div>
-  <button class="btn" id="bBez" title="Vorschläge für die Beschriftung der Paare bearbeiten"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><path d="M17 15l3 3-3 3"/></svg>Bezeichnungen</button>
+  <button class="btn" id="bBez" title="Vorschläge für Bezeichnungen und Bemerkungen bearbeiten"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><path d="M17 15l3 3-3 3"/></svg>Bezeichnungen</button>
   <div class="strenge" id="strengeBox" hidden>
     <span>mehr Vorschläge</span><input type="range" id="strenge" min="-1" max="2.6" step="0.1" value="0"><span>nur sichere</span>
   </div>
@@ -194,11 +201,12 @@ dialog .klein { font-size: 12px; color: var(--muted); margin-top: 12px; line-hei
 <section id="start">
   <div id="drop">
     <h2>Fotos hier hineinziehen</h2>
-    <p>Einen ganzen Ordner oder einzelne Fotos (JPG, PNG, HEIC falls der Browser es kann).</p>
+    <p>Einen ganzen Ordner oder einzelne Fotos (JPG, PNG, HEIC) – oder einen früher erstellten Vorher-Nachher-Bericht (PDF), um daran weiterzuarbeiten.</p>
     <p>Die Fotos bleiben auf diesem Gerät – es wird nichts hochgeladen.</p>
     <div class="knoepfe">
       <button class="btn primary" id="bOrdner2"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Ordner wählen</button>
       <button class="btn" id="bFotos2"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Fotos wählen</button>
+      <button class="btn" id="bBericht"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14h6M9 17h4"/></svg>Bericht (PDF) öffnen</button>
     </div>
   </div>
   <div class="erklaerung">
@@ -275,19 +283,36 @@ dialog .klein { font-size: 12px; color: var(--muted); margin-top: 12px; line-hei
 
 <div id="bezMenu" hidden></div>
 <dialog id="dBez">
-  <h3>Bezeichnungen</h3>
-  <div class="klein" style="margin-top:0">Diese Vorschläge erscheinen, wenn du ins Bezeichnungsfeld eines Paars tippst.
-    Die Liste ändert sich nur, wenn du hier etwas hinzufügst oder löschst.</div>
-  <div class="bezNeu"><input type="text" id="bezEingabe" placeholder="Neue Bezeichnung, z.B. Abluftsammelkanal"><button class="btn primary" id="bezPlus">Hinzufügen</button></div>
-  <div id="bezListe"></div>
+  <h3>Vorschlagslisten</h3>
+  <div class="klein" style="margin-top:0">Diese Vorschläge erscheinen, wenn du in das Feld „Bezeichnung“ bzw. „Bemerkung“ eines Paars tippst.
+    Die Listen ändern sich nur, wenn du hier etwas hinzufügst oder löschst.</div>
+  <h4>Bezeichnungen</h4>
+  <div class="bezNeu"><input type="text" id="bezEingabe" placeholder="Neue Bezeichnung, z.B. Abluftkanal Dusche"><button class="btn primary" id="bezPlus">Hinzufügen</button></div>
+  <div class="vliste" id="bezListe"></div>
+  <button class="btn klein" id="bezStandard">Standardliste wiederherstellen</button>
+  <h4>Bemerkungen</h4>
+  <div class="bezNeu"><input type="text" id="bemEingabe" placeholder="Neue Bemerkung, z.B. Kalkablagerungen lassen sich nicht entfernen"><button class="btn primary" id="bemPlus">Hinzufügen</button></div>
+  <div class="vliste" id="bemListe"></div>
+  <button class="btn klein" id="bemStandard">Standardliste wiederherstellen</button>
   <div class="knoepfe">
-    <button class="btn" id="bezStandard">Standardliste wiederherstellen</button>
     <div class="spacer"></div>
     <button class="btn" id="bezZu">Fertig</button>
   </div>
 </dialog>
 <input type="file" id="iOrdner" webkitdirectory multiple hidden>
-<input type="file" id="iFotos" accept="image/*,.heic,.heif" multiple hidden>
+<input type="file" id="iFotos" accept="image/*,.heic,.heif,.pdf,application/pdf" multiple hidden>
+<input type="file" id="iBericht" accept=".pdf,application/pdf" multiple hidden>
+<dialog id="dLaden">
+  <h3>Zur bestehenden Arbeit hinzufügen?</h3>
+  <div class="klein" style="margin-top:0">Hinzufügen: Deine bisherigen Paare (ausgewählte, beschriftete, aus einem Bericht) bleiben,
+    die neuen Fotos werden dazugenommen und neu zugeordnet. Fotos, die schon im Bericht sind, werden nicht doppelt aufgenommen.</div>
+  <div class="knoepfe">
+    <button class="btn primary" data-wahl="dazu">Hinzufügen</button>
+    <button class="btn" data-wahl="ersetzen">Alles ersetzen</button>
+    <div class="spacer"></div>
+    <button class="btn" data-wahl="abbrechen">Abbrechen</button>
+  </div>
+</dialog>
 
 <script src="lib/pdf-lib.min.js"></script>
 <script src="lib/jszip.min.js"></script>
@@ -328,6 +353,8 @@ async function ordnerLesen(h, pfad, liste) {
   }
 }
 $('#bFotos').onclick = $('#bFotos2').onclick = () => $('#iFotos').click();
+$('#bBericht').onclick = () => $('#iBericht').click();
+$('#iBericht').onchange = (e) => { quellOrdner = null; laden([...e.target.files]); e.target.value = ''; };
 $('#iOrdner').onchange = (e) => { quellOrdner = null; laden([...e.target.files].filter((f) => !f.webkitRelativePath.split('/').slice(1, -1).some((t) => IST_VN_ORDNER.test(t)))); e.target.value = ''; };
 $('#iFotos').onchange = (e) => { quellOrdner = null; laden([...e.target.files]); e.target.value = ''; };
 
@@ -361,44 +388,152 @@ async function sammeln(eintrag, pfad, liste) {
   }
 }
 
-async function laden(dateien) {
-  dateien = dateien.filter((f) => BILD_ENDUNG.test(f.name) || (f.type || '').startsWith('image/'));
-  if (!dateien.length) { alert('Keine Fotos gefunden.'); return; }
-  if (fotos.length && !confirm('Die bisherigen Fotos und Korrekturen werden ersetzt. Weiter?')) return;
-  fotos.forEach((f) => URL.revokeObjectURL(f.thumb));
-  fotos = []; paare = []; fehler = []; auswahl = null; fotoNachId.clear(); geaendert = false;
+const IST_PDF = (f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
+function ladenFrage() {
+  return new Promise((fertig) => {
+    const d = $('#dLaden');
+    d.onclick = (e) => { const b = e.target.closest('[data-wahl]'); if (b) { d.close(); fertig(b.dataset.wahl); } };
+    d.oncancel = () => fertig('abbrechen');
+    d.showModal();
+  });
+}
 
+async function laden(dateien) {
+  const pdfs = dateien.filter(IST_PDF);
+  let bilder = dateien.filter((f) => !IST_PDF(f) && (BILD_ENDUNG.test(f.name) || (f.type || '').startsWith('image/')));
+  if (!pdfs.length && !bilder.length) { alert('Keine Fotos gefunden.'); return; }
+  let dazu = false;
+  if (fotos.length) {
+    const wahl = await ladenFrage();
+    if (wahl === 'abbrechen') return;
+    dazu = wahl === 'dazu';
+  }
+  if (dazu) {
+    // bisherige Arbeit festhalten: ausgewählte, beschriftete und von Hand gebildete Paare bleiben stehen
+    paare = paare.filter((p) => p.fest || p.gewaehlt || p.titel || p.bemerkung || p.status === 'hand');
+    paare.forEach((p) => (p.fest = true));
+  } else {
+    fotos.forEach((f) => URL.revokeObjectURL(f.thumb));
+    fotos = []; paare = []; fotoNachId.clear(); nurAuswahl = false;
+  }
+  fehler = []; auswahl = null; geaendert = false;
   zeige('fortschritt');
+
+  // 1. Berichte (PDF) auslesen
+  $('#fText').textContent = 'Bericht wird gelesen …';
+  const berichte = [];
+  for (const pdf of pdfs) {
+    try { berichte.push(await berichtLesen(pdf)); }
+    catch (err) { fehler.push(pdf.name + ' (kein Vorher-Nachher-Bericht)'); }
+  }
+  const ausBericht = berichte.flatMap((b) => b.paare.flatMap((p) => [p.vorher, p.nachher]));
+
+  // 2. Doppelte vermeiden: Originalfoto ersetzt das (verkleinerte) Bild aus dem Bericht
+  const nachName = new Map(ausBericht.map((f) => [f.name, f]));
+  const vorhanden = new Map(fotos.map((f) => [f.name, f]));
+  bilder = bilder.filter((orig) => {
+    const imBericht = nachName.get(orig.name);
+    if (imBericht) { imBericht.original = orig; return false; }
+    const alt = vorhanden.get(orig.name);
+    if (alt && alt.ausPdf) {
+      // Foto stammt aus einem geöffneten Bericht: jetzt das Original nehmen (bessere Qualität beim Speichern)
+      if (!alt.anzeige) alt.anzeige = alt.datei;
+      alt.datei = orig; alt.ausPdf = false;
+      return false;
+    }
+    return !alt;
+  });
+  const zuLesen = [...ausBericht.map((f) => f.original ? Object.assign(f.original, { vnKlasse: f.vnKlasse, vnErsatz: f }) : f), ...bilder];
+
+  // 3. Fotos lesen
   let fertig = 0;
-  const liste = dateien.slice();
-  const neu = [];
+  const liste = zuLesen.slice();
+  const fotoVon = new Map();
   async function arbeiter() {
     while (liste.length) {
       const datei = liste.shift();
-      try { neu.push(await fotoLesen(datei)); } catch (err) { fehler.push(datei.name); }
+      try { fotoVon.set(datei, await fotoLesen(datei)); } catch (err) { fehler.push(datei.name); }
       fertig++;
-      $('#fText').textContent = `Fotos werden gelesen … ${fertig} / ${dateien.length}` + (heicBibliothek ? ' (iPhone-Fotos werden umgewandelt, das dauert etwas)' : '');
-      $('#fBalken').style.width = (100 * fertig / dateien.length) + '%';
+      $('#fText').textContent = `Fotos werden gelesen … ${fertig} / ${zuLesen.length}` + (heicBibliothek ? ' (iPhone-Fotos werden umgewandelt, das dauert etwas)' : '');
+      $('#fBalken').style.width = (100 * fertig / Math.max(1, zuLesen.length)) + '%';
     }
   }
   await Promise.all([arbeiter(), arbeiter(), arbeiter(), arbeiter()]);
+  const neu = zuLesen.map((d) => fotoVon.get(d)).filter(Boolean);
+  fotos = fotos.concat(neu);
+  neu.forEach((f) => fotoNachId.set(f.id, f));
 
-  fotos = neu;
-  fotos.forEach((f) => fotoNachId.set(f.id, f));
+  // 4. Paare aus den Berichten wiederherstellen (ausgewählt, beschriftet, in der Reihenfolge des Berichts)
+  let ordnung = Math.max(0, ...paare.map((p) => p.ordnung || 0));
+  for (const b of berichte) {
+    for (const bp of b.paare) {
+      const v = fotoVon.get(bp.vorher.original || bp.vorher), n = fotoVon.get(bp.nachher.original || bp.nachher);
+      if (!v || !n) continue;
+      paare.push({ id: naechsteId++, vorher: v.id, nachher: n.id, titel: bp.titel, bemerkung: bp.bemerkung,
+        status: 'hand', gewaehlt: true, ordnung: ++ordnung, fest: true });
+    }
+    const d = b.daten;
+    if (d.titel) $('#eTitel').value = d.titel;
+    if (d.objekt) $('#eObjekt').value = d.objekt;
+    if (d.datum != null) $('#eDatum').value = d.datum;
+    if (d.unterordner) $('#eUnter').value = d.unterordner;
+  }
+
+  if (!fotos.length) { zeige('start'); alert('Keine lesbaren Fotos gefunden.' + (fehler.length ? '\n' + fehler.join('\n') : '')); return; }
   await verschmutzungErkennen();
   $('#fText').textContent = 'Fotos werden verglichen …';
   await new Promise((r) => setTimeout(r, 30));
   zeitenFestlegen();
   einteilen();
   zuordnen();
+  if (berichte.length && !bilder.length && !dazu) nurAuswahl = true;   // nur Bericht geöffnet: gleich die Auswahl zeigen
   zeige('inhalt');
   darstellen();
+}
+
+// Liest einen mit dieser App erstellten PDF-Bericht: Arbeitsdaten (Paare, Bezeichnungen, Bemerkungen)
+// stehen im PDF-Info-Eintrag „VorherNachherProjekt“, die Fotos sind die im PDF eingebetteten JPGs.
+async function berichtLesen(datei) {
+  const { PDFDocument, PDFName, PDFRef, PDFRawStream } = PDFLib;
+  const doc = await PDFDocument.load(await datei.arrayBuffer(), { updateMetadata: false, ignoreEncryption: true });
+  const zuDatei = (bytes, name, zeit, klasse) => {
+    const f = new File([bytes], name, { type: 'image/jpeg' });
+    Object.assign(f, { vnZeit: zeit ?? null, vnKlasse: klasse, vnAusPdf: true, pfad: name });
+    return f;
+  };
+  const roh = doc.getInfoDict().get(PDFName.of('VorherNachherProjekt'));
+  if (roh) {
+    const d = JSON.parse(roh.decodeText());
+    const bytes = (nr) => { const o = doc.context.lookup(PDFRef.of(nr)); if (!o || !o.contents) throw new Error('Bild fehlt'); return o.contents; };
+    return {
+      daten: d,
+      paare: d.paare.map((p) => ({
+        titel: p.titel || '', bemerkung: p.bemerkung || '',
+        vorher: zuDatei(bytes(p.vorher.bild), p.vorher.name, p.vorher.zeit, 'dreckig'),
+        nachher: zuDatei(bytes(p.nachher.bild), p.nachher.name, p.nachher.zeit, 'sauber'),
+      })),
+    };
+  }
+  // Ältere Berichte ohne Arbeitsdaten: Fotos in der Reihenfolge, in der sie eingefügt wurden (Vorher, Nachher, …)
+  const jpgs = doc.context.enumerateIndirectObjects()
+    .filter(([, o]) => o instanceof PDFRawStream && o.dict.get(PDFName.of('Subtype')) === PDFName.of('Image') && String(o.dict.get(PDFName.of('Filter'))) === '/DCTDecode')
+    .sort((a, b) => a[0].objectNumber - b[0].objectNumber);
+  if (jpgs.length < 2) throw new Error('keine Fotos');
+  const basis = datei.name.replace(/\.pdf$/i, '');
+  const paareAlt = [];
+  for (let i = 0; i + 1 < jpgs.length; i += 2) {
+    const nr = String(i / 2 + 1).padStart(2, '0');
+    paareAlt.push({ titel: '', bemerkung: '',
+      vorher: zuDatei(jpgs[i][1].contents, `${basis} ${nr} vorher.jpg`, null, 'dreckig'),
+      nachher: zuDatei(jpgs[i + 1][1].contents, `${basis} ${nr} nachher.jpg`, null, 'sauber') });
+  }
+  return { daten: {}, paare: paareAlt };
 }
 
 async function fotoLesen(datei) {
   const pfad = datei.pfad || datei.webkitRelativePath || datei.name;
   const ordner = pfad.includes('/') ? pfad.slice(0, pfad.lastIndexOf('/')) : '';
-  const exif = await exifZeit(datei).catch(() => null);
+  const exif = datei.vnAusPdf ? datei.vnZeit : await exifZeit(datei).catch(() => null);
   let bild, anzeige = null;
   try { bild = await createImageBitmap(datei, { resizeWidth: 480, resizeQuality: 'medium' }); }
   catch (err) {
@@ -415,6 +550,7 @@ async function fotoLesen(datei) {
   const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.82));
   return {
     id: naechsteId++, datei, anzeige, name: datei.name, ordner, quelle: quelleAusName(datei.name),
+    ausPdf: !!datei.vnAusPdf, klasseHand: datei.vnKlasse,
     exif, nameZeit: zeitAusName(datei.name), dateiZeit: datei.lastModified || null,
     zeit: null, thumb: URL.createObjectURL(blob), thumbBlob: blob, breit: c.width, hoch: c.height, merk,
   };
@@ -708,12 +844,13 @@ async function verschmutzungErkennen() {
   $('#fBalken').style.width = '0%';
   try { await kiLaden(); }
   catch (err) { kiFehler = 'Erkennung „verschmutzt / sauber“ nicht verfügbar (beim ersten Mal braucht es Internet). Zuordnung nur nach Aussehen und Zeit.'; return; }
-  for (let i = 0; i < fotos.length; i++) {
-    $('#fText').textContent = `Verschmutzung wird erkannt … ${i + 1} / ${fotos.length}`;
-    $('#fBalken').style.width = (100 * (i + 1) / fotos.length) + '%';
+  const offen = fotos.filter((f) => f.schmutz == null);
+  for (let i = 0; i < offen.length; i++) {
+    $('#fText').textContent = `Verschmutzung wird erkannt … ${i + 1} / ${offen.length}`;
+    $('#fBalken').style.width = (100 * (i + 1) / offen.length) + '%';
     try {
-      const { schmutz, merkmal } = await kiAnalysieren(fotos[i].thumbBlob);
-      fotos[i].schmutz = schmutz; fotos[i].ki = merkmal;
+      const { schmutz, merkmal } = await kiAnalysieren(offen[i].thumbBlob);
+      offen[i].schmutz = schmutz; offen[i].ki = merkmal;
     } catch (err) { /* Foto bleibt ohne Einteilung */ }
   }
 }
@@ -748,10 +885,13 @@ function zuordnen() {
   const schwelle = +$('#strenge').value;
   const mitZeit = !!zeitQuelle;
   const kand = [];
+  // Ausgewählte Paare und Paare aus einem geöffneten Bericht bleiben immer stehen
+  const fest = paare.filter((p) => p.fest || p.gewaehlt);
+  const festIds = new Set(fest.flatMap((p) => [p.vorher, p.nachher]));
   const mitKlasse = fotos.some((f) => f.klasse);
   for (let i = 0; i < fotos.length; i++) for (let j = 0; j < fotos.length; j++) {
     const a = fotos[i], b = fotos[j];   // a = Vorher, b = Nachher
-    if (i === j || a.ordner !== b.ordner) continue;
+    if (i === j || a.ordner !== b.ordner || festIds.has(a.id) || festIds.has(b.id)) continue;
     if (mitKlasse) {
       // Ein Paar MUSS aus einem verschmutzten und einem sauberen Foto bestehen
       if (a.klasse !== 'dreckig' || b.klasse !== 'sauber') continue;
@@ -761,7 +901,7 @@ function zuordnen() {
     if (a.ki && b.ki) { let k = 0; for (let x = 0; x < a.ki.length; x++) k += a.ki[x] * b.ki[x]; v.ki = k; } else v.ki = 0;
     kand.push({ a, b, ...v });
   }
-  if (!kand.length) { paare = []; kandidaten = []; geaendert = false; return; }
+  if (!kand.length) { paare = fest; kandidaten = []; geaendert = false; return; }
 
   // In Standardwerte umrechnen (wie stark hebt sich ein Paar vom Durchschnitt ab?)
   const std = (k) => {
@@ -825,6 +965,7 @@ function zuordnen() {
     const klar = !a.klasse || ((a.klarheit ?? 9) >= 1 && (b.klarheit ?? 9) >= 1) || (a.klasseHand && b.klasseHand);
     p.status = (p.punkte - alt >= 0.6 && p.punkte >= 1.6 && klar) ? 'sicher' : 'pruefen';
   }
+  paare = fest.concat(paare);
   sortierePaare();
   geaendert = false;
 }
@@ -898,6 +1039,7 @@ function darstellen() {
         <button class="ikon" data-aktion="tauschen" title="Vorher/Nachher tauschen">${SVG.tauschen}</button>
         <button class="raus" data-aktion="trennen" title="Kein Paar – beide Fotos zurück zu „Ohne Partner“">${SVG.trennen}Raus</button>
       </div>
+      <input class="bemerkung" value="${esc(p.bemerkung || '')}" placeholder="Bemerkung für den Kunden (optional), z.B. Kalkablagerungen" autocomplete="off" data-bemerkung="${p.id}">
       <div class="bilder">${fotoHtml(a, 'vorher')}<div class="zwischen">${SVG.pfeil}${abstand(a, b)}</div>${fotoHtml(b, 'nachher')}</div>
     </div>`;
   }).join('') || (nurAuswahl ? '<div class="leer">Noch nichts ausgewählt. Bei „Alle Paare“ auf „Auswählen“ tippen.</div>' : '') || '<div class="leer">Noch keine Paare. Tippe zwei Fotos unten nacheinander an, um ein Paar zu bilden – oder schiebe den Regler Richtung „mehr Vorschläge“ und tippe „Neu zuordnen“.</div>';
@@ -950,8 +1092,9 @@ $('#inhalt').addEventListener('click', (e) => {
   darstellen();
 });
 $('#inhalt').addEventListener('input', (e) => {
-  const id = e.target.dataset && e.target.dataset.titel;
-  if (id) { paare.find((p) => p.id === +id).titel = e.target.value; geaendert = true; }
+  const d = e.target.dataset || {};
+  if (d.titel) { paare.find((p) => p.id === +d.titel).titel = e.target.value; geaendert = true; }
+  if (d.bemerkung) { paare.find((p) => p.id === +d.bemerkung).bemerkung = e.target.value; geaendert = true; }
 });
 
 function platz(id) {
@@ -1000,23 +1143,34 @@ function ausgewaehlte() { return paare.filter((p) => p.gewaehlt).sort((a, b) => 
 $('#fAlle').onclick = () => { nurAuswahl = false; darstellen(); };
 $('#fAuswahl').onclick = () => { nurAuswahl = true; darstellen(); };
 
-// Bezeichnungen: Vorschlagsliste, die NUR von Hand geändert wird (Dialog „Bezeichnungen“).
+// Vorschlagslisten für Bezeichnung und Bemerkung: werden NUR von Hand geändert (Dialog „Bezeichnungen“).
 // Nichts wird automatisch gemerkt, damit sich keine Tippfehler einschleichen.
 const BEZ_STANDARD = ['Küchenhaube', 'Abluftkanal', 'Zuluftkanal', 'Aussenluftkanal', 'Fortluftkanal', 'Abluftsammelkanal',
   'Abluftgitter', 'Zuluftgitter', 'Monoblock', 'Ventilator'];
-function bezLaden() {
-  try { const l = JSON.parse(localStorage.getItem('vn-bezeichnungen-liste')); if (Array.isArray(l)) return l; } catch {}
-  return BEZ_STANDARD.slice();
+const BEM_STANDARD = ['Kalkablagerungen – lassen sich nicht entfernen',
+  'Verschmutzung ist ins Material eingefressen – kein loser Staub mehr, Oberfläche ist sauber',
+  'Leichter brauner Film durch Feuchtigkeit – nicht abwischbar',
+  'Altersbedingte Verfärbung des Kanals',
+  'Korrosion am Kanal festgestellt'];
+const LISTEN = {
+  titel: { schluessel: 'vn-bezeichnungen-liste', standard: BEZ_STANDARD },
+  bemerkung: { schluessel: 'vn-bemerkungen-liste', standard: BEM_STANDARD },
+};
+function listeLaden(art) {
+  try { const l = JSON.parse(localStorage.getItem(LISTEN[art].schluessel)); if (Array.isArray(l)) return l; } catch {}
+  return LISTEN[art].standard.slice();
 }
-function bezSpeichern(l) { try { localStorage.setItem('vn-bezeichnungen-liste', JSON.stringify(l)); } catch {} }
+function listeSpeichern(art, l) { try { localStorage.setItem(LISTEN[art].schluessel, JSON.stringify(l)); } catch {} }
+const bezLaden = () => listeLaden('titel');
+const feldArt = (el) => (el && el.dataset ? (el.dataset.titel ? 'titel' : el.dataset.bemerkung ? 'bemerkung' : null) : null);
 
-// Vorschlags-Menü unter dem Bezeichnungsfeld
+// Vorschlags-Menü unter dem Feld
 const bezMenu = $('#bezMenu');
 let bezFeld = null;
 function bezMenuZeigen(feld) {
   bezFeld = feld;
   const such = feld.value.trim().toLowerCase();
-  const alle = bezLaden();
+  const alle = listeLaden(feldArt(feld));
   const treffer = alle.filter((b) => b.toLowerCase().includes(such) && b.toLowerCase() !== such);
   bezMenu.innerHTML = (treffer.length ? treffer : alle).map((b) => `<button data-bez="${esc(b)}">${esc(b)}</button>`).join('') +
     '<button class="bearbeiten" data-bez-bearbeiten>✎ Liste bearbeiten</button>';
@@ -1027,7 +1181,7 @@ function bezMenuZeigen(feld) {
   bezMenu.style.top = (unten + bezMenu.offsetHeight > innerHeight ? Math.max(8, k.top - bezMenu.offsetHeight - 4) : unten) + 'px';
 }
 function bezMenuZu() { bezMenu.hidden = true; bezFeld = null; }
-document.addEventListener('focusin', (e) => { if (e.target.dataset && e.target.dataset.titel) bezMenuZeigen(e.target); });
+document.addEventListener('focusin', (e) => { if (feldArt(e.target)) bezMenuZeigen(e.target); });
 document.addEventListener('focusout', (e) => { if (e.target === bezFeld) setTimeout(() => { if (document.activeElement !== bezFeld) bezMenuZu(); }, 150); });
 $('#inhalt').addEventListener('input', (e) => { if (e.target === bezFeld) bezMenuZeigen(e.target); });
 window.addEventListener('scroll', () => { if (bezFeld) bezMenuZeigen(bezFeld); }, true);
@@ -1036,36 +1190,40 @@ bezMenu.addEventListener('click', (e) => {
   if (e.target.closest('[data-bez-bearbeiten]')) { bezMenuZu(); bezDialog(); return; }
   const b = e.target.closest('[data-bez]');
   if (!b || !bezFeld) return;
+  const art = feldArt(bezFeld);
   bezFeld.value = b.dataset.bez;
-  const paar = paare.find((x) => x.id === +bezFeld.dataset.titel);
-  if (paar) { paar.titel = b.dataset.bez; geaendert = true; }
+  const paar = paare.find((x) => x.id === +bezFeld.dataset[art]);
+  if (paar) { paar[art] = b.dataset.bez; geaendert = true; }
   bezFeld.blur();
   bezMenuZu();
 });
 
-// Dialog: Liste von Hand pflegen
+// Dialog: beide Listen von Hand pflegen
 function bezDialog() {
-  const zeichnen = () => {
-    $('#bezListe').innerHTML = bezLaden().map((b, i) => `<span>${esc(b)}<button data-weg="${i}" title="Löschen">✕</button></span>`).join('') ||
-      '<div class="klein">Noch keine Bezeichnungen.</div>';
-  };
-  const dazu = () => {
-    const t = $('#bezEingabe').value.trim().replace(/\s+/g, ' ');
-    if (!t) return;
-    const l = bezLaden();
-    if (!l.some((b) => b.toLowerCase() === t.toLowerCase())) { l.push(t); bezSpeichern(l); }
-    $('#bezEingabe').value = ''; zeichnen(); $('#bezEingabe').focus();
-  };
-  $('#bezPlus').onclick = dazu;
-  $('#bezEingabe').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); dazu(); } };
-  $('#bezListe').onclick = (e) => {
-    const w = e.target.closest('[data-weg]');
-    if (!w) return;
-    const l = bezLaden(); l.splice(+w.dataset.weg, 1); bezSpeichern(l); zeichnen();
-  };
-  $('#bezStandard').onclick = () => { if (confirm('Deine Liste durch die Standardliste ersetzen?')) { bezSpeichern(BEZ_STANDARD.slice()); zeichnen(); } };
+  for (const [art, k] of [['titel', 'bez'], ['bemerkung', 'bem']]) {
+    const eingabe = $(`#${k}Eingabe`), liste = $(`#${k}Liste`);
+    const zeichnen = () => {
+      liste.innerHTML = listeLaden(art).map((b, i) => `<span>${esc(b)}<button data-weg="${i}" title="Löschen">✕</button></span>`).join('') ||
+        '<div class="klein">Noch keine Einträge.</div>';
+    };
+    const dazu = () => {
+      const t = eingabe.value.trim().replace(/\s+/g, ' ');
+      if (!t) return;
+      const l = listeLaden(art);
+      if (!l.some((b) => b.toLowerCase() === t.toLowerCase())) { l.push(t); listeSpeichern(art, l); }
+      eingabe.value = ''; zeichnen(); eingabe.focus();
+    };
+    $(`#${k}Plus`).onclick = dazu;
+    eingabe.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); dazu(); } };
+    liste.onclick = (e) => {
+      const w = e.target.closest('[data-weg]');
+      if (!w) return;
+      const l = listeLaden(art); l.splice(+w.dataset.weg, 1); listeSpeichern(art, l); zeichnen();
+    };
+    $(`#${k}Standard`).onclick = () => { if (confirm('Diese Liste durch die Standardliste ersetzen?')) { listeSpeichern(art, LISTEN[art].standard.slice()); zeichnen(); } };
+    zeichnen();
+  }
   $('#bezZu').onclick = () => $('#dBez').close();
-  zeichnen();
   $('#dBez').showModal();
 }
 $('#bBez').onclick = bezDialog;
@@ -1101,7 +1259,7 @@ $('#vorschlaege').addEventListener('click', (e) => {
 });
 
 $('#bNeu').onclick = () => {
-  if (geaendert && !confirm('Deine Korrekturen und Bezeichnungen gehen verloren. Neu zuordnen?')) return;
+  if (geaendert && !confirm('Die Vorschläge werden neu berechnet. Für den Kunden ausgewählte Paare bleiben, andere Korrekturen gehen verloren. Weiter?')) return;
   auswahl = null; zuordnen(); darstellen();
 };
 $('#strenge').onchange = () => { if (!geaendert) { zuordnen(); darstellen(); } };
@@ -1170,12 +1328,19 @@ function dateiListe() {
     const t = p.titel ? ' ' + sauber(p.titel, 60) : '';
     for (const [rolle, id] of [['vorher', p.vorher], ['nachher', p.nachher]]) {
       const f = fotoNachId.get(id);
-      const heic = /\.(heic|heif)$/i.test(f.name) || !!f.anzeige;
-      const endung = heic ? '.jpg' : (f.name.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase();
+      const heic = !f.ausPdf && (/\.(heic|heif)$/i.test(f.name) || !!f.anzeige);
+      const endung = heic || f.ausPdf ? '.jpg' : (f.name.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase();
       liste.push({ pfad: `${nr}${t} ${rolle}${endung}`, foto: f, heic });
     }
   });
   return liste;
+}
+// Bemerkungen als Textdatei für das Büro (nur wenn es welche gibt)
+function bemerkungenDatei() {
+  const ep = exportPaare(), breite = Math.max(2, String(ep.length).length);
+  const zeilen = ep.map((p, i) => p.bemerkung && p.bemerkung.trim()
+    ? `${String(i + 1).padStart(breite, '0')} ${p.titel || ''}: ${p.bemerkung.trim()}`.replace(/ :/, ':') : null).filter(Boolean);
+  return zeilen.length ? new Blob(['\ufeff' + zeilen.join('\r\n') + '\r\n'], { type: 'text/plain' }) : null;
 }
 // iPhone-Fotos in volle Grösse als JPG umwandeln, alle anderen unverändert
 async function exportInhalt(x) {
@@ -1220,7 +1385,9 @@ $('#bKopie').onclick = async () => {
       const h = await unter.getFileHandle(liste[i].pfad, { create: true });
       const w = await h.createWritable(); await w.write(await exportInhalt(liste[i])); await w.close();
     }
-    status(`Fertig: ${liste.length} Fotos in „${ziel.name}\\${unterName}“ gespeichert.`);
+    const bem = bemerkungenDatei();
+    if (bem) { const h = await unter.getFileHandle('Bemerkungen.txt', { create: true }); const w = await h.createWritable(); await w.write(bem); await w.close(); }
+    status(`Fertig: ${liste.length} Fotos${bem ? ' und Bemerkungen.txt' : ''} in „${ziel.name}\\${unterName}“ gespeichert.`);
   } catch (e) { status(''); alert('Speichern fehlgeschlagen: ' + e.message); }
 };
 
@@ -1233,6 +1400,8 @@ $('#bZip').onclick = async () => {
     status(`Fotos werden vorbereitet … ${i + 1} / ${liste.length}`);
     zip.file(`${unterName}/${liste[i].pfad}`, await exportInhalt(liste[i]), { binary: true });
   }
+  const bem = bemerkungenDatei();
+  if (bem) zip.file(`${unterName}/Bemerkungen.txt`, bem, { binary: true });
   status('ZIP wird erstellt …');
   const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', streamFiles: true },
     (m) => status(`ZIP wird erstellt … ${Math.round(m.percent)} %`));
@@ -1241,6 +1410,18 @@ $('#bZip').onclick = async () => {
 
 // Helvetica im PDF kennt nur westliche Zeichen
 const pdfText = (s) => String(s).replace(/[^\x20-\x7e\xa0-\xff€–—„“”‘’•…]/g, '');
+
+// Text auf Zeilenbreite umbrechen (erste Zeile kann schmaler sein, z.B. nach „Bemerkung:“)
+function umbrechen(text, font, groesse, breite, ersteBreite = breite) {
+  const zeilen = []; let z = '';
+  for (const w of text.split(/\s+/).filter(Boolean)) {
+    const probe = z ? z + ' ' + w : w;
+    if (!z || font.widthOfTextAtSize(probe, groesse) <= (zeilen.length ? breite : ersteBreite)) z = probe;
+    else { zeilen.push(z); z = w; }
+  }
+  if (z) zeilen.push(z);
+  return zeilen;
+}
 
 async function jpegFuerPdf(f) {
   const lang = 1500;
@@ -1259,7 +1440,7 @@ async function jpegFuerPdf(f) {
 $('#bPdf').onclick = async () => {
   const ep = exportPaare();
   if (!ep.length) { alert('Es gibt keine Paare für den Bericht.'); return; }
-  const { PDFDocument, StandardFonts, rgb } = PDFLib;
+  const { PDFDocument, StandardFonts, rgb, PDFName, PDFHexString } = PDFLib;
   const doc = await PDFDocument.create();
   const schrift = await doc.embedFont(StandardFonts.Helvetica);
   const fett = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -1269,6 +1450,8 @@ $('#bPdf').onclick = async () => {
   const titel = pdfText($('#eTitel').value), unter = pdfText([$('#eObjekt').value, datumCH()].filter(Boolean).join('  ·  '));
   const oben = H - M - 46, unten = M + 20, zeileH = (oben - unten) / 2, spalteW = (W - 2 * M - LUECKE) / 2;
   const seiten = Math.ceil(ep.length / 2);
+  const projekt = { app: 'vorher-nachher', version: 1, titel: $('#eTitel').value, objekt: $('#eObjekt').value,
+    datum: $('#eDatum').value, unterordner: $('#eUnter').value, paare: [] };
 
   for (let s = 0; s < seiten; s++) {
     const seite = doc.addPage([W, H]);
@@ -1285,17 +1468,34 @@ $('#bPdf').onclick = async () => {
       const p = ep[i], fa = fotoNachId.get(p.vorher), fb = fotoNachId.get(p.nachher);
       const y0 = oben - r * zeileH;
       seite.drawText(pdfText(`${i + 1}.  ${p.titel || ''}`).trim(), { x: M, y: y0 - 16, size: 11, font: fett, color: dunkel });
-      const boxOben = y0 - 42, boxH = zeileH - 52;
+      // Bemerkung (eigene Zeile(n) unter der Bezeichnung, höchstens 3)
+      const bem = pdfText(p.bemerkung || '').trim(), vor = 'Bemerkung: ', GR = 9.5;
+      let zeilen = bem ? umbrechen(bem, schrift, GR, W - 2 * M, W - 2 * M - fett.widthOfTextAtSize(vor, GR)) : [];
+      if (zeilen.length > 3) { zeilen = zeilen.slice(0, 3); zeilen[2] = zeilen[2].replace(/\s*\S*$/, ' …'); }
+      zeilen.forEach((z, k) => {
+        const y = y0 - 30 - k * 12, x = M + (k ? 0 : fett.widthOfTextAtSize(vor, GR));
+        if (!k) seite.drawText(vor, { x: M, y, size: GR, font: fett, color: rgb(0.55, 0.38, 0.05) });
+        seite.drawText(z, { x, y, size: GR, font: schrift, color: dunkel });
+      });
+      const extra = zeilen.length * 12;
+      const boxOben = y0 - 42 - extra, boxH = zeileH - 52 - extra;
+      const eintrag = { titel: p.titel || '', bemerkung: p.bemerkung || '' };
       for (const [k, f, wort, farbe] of [[0, fa, 'VORHER', farbeV], [1, fb, 'NACHHER', farbeN]]) {
         const x = M + k * (spalteW + LUECKE);
-        seite.drawText(wort, { x, y: y0 - 32, size: 9, font: fett, color: farbe });
+        seite.drawText(wort, { x, y: y0 - 32 - extra, size: 9, font: fett, color: farbe });
         const bild = await doc.embedJpg(await jpegFuerPdf(f));
+        eintrag[k ? 'nachher' : 'vorher'] = { name: f.name, zeit: f.zeit, bild: bild.ref.objectNumber };
         const mass = Math.min(spalteW / bild.width, boxH / bild.height);
         const bw = bild.width * mass, bh = bild.height * mass;
         seite.drawImage(bild, { x: x + (spalteW - bw) / 2, y: boxOben - bh, width: bw, height: bh });
       }
+      projekt.paare.push(eintrag);
     }
   }
+  // Arbeitsdaten unsichtbar im PDF ablegen, damit der Bericht später wieder geöffnet und erweitert werden kann
+  doc.getInfoDict().set(PDFName.of('VorherNachherProjekt'), PDFHexString.fromText(JSON.stringify(projekt)));
+  doc.setTitle(titel + ($('#eObjekt').value ? ' – ' + $('#eObjekt').value : ''));
+  doc.setCreator('Vorher-Nachher (pasidreamer.github.io/vorhe-nachher)');
   status('PDF wird gespeichert …');
   const blob = new Blob([await doc.save()], { type: 'application/pdf' });
   if (await blobSpeichern(blob, basisName() + '.pdf', 'PDF-Dokument', '.pdf')) status('PDF-Bericht gespeichert.'); else status('');
