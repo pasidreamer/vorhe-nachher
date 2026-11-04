@@ -84,6 +84,24 @@ button { font: inherit; }
 .stern.an { background: var(--accent); border-color: var(--accent); color: #fff; }
 .stern.an svg { fill: #fff; }
 .abschnitt[hidden], #pool[hidden] { display: none; }
+.infoKarte { background: #fff; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 14px 0 4px; border: 2px solid transparent; }
+.infoKarte.voll { border-color: #b9ddd8; }
+.infoKarte summary { cursor: pointer; padding: 12px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 15px; }
+.infoKarte .zahl { background: #dfe5ec; border-radius: 20px; padding: 1px 10px; font-size: 13px; font-weight: 400; }
+.infoKarte.voll .zahl { background: var(--accent); color: #fff; }
+.ihinweis { font-size: 12px; color: var(--muted); }
+.iinhalt { padding: 0 14px 14px; }
+.izeilen { display: flex; gap: 12px; flex-wrap: wrap; }
+.izeilen label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); flex: 1; min-width: 200px; }
+.izeilen input, .izeilen select, #infoText, .ipunkt input { height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 14px; background: #fff; color: var(--text); }
+#infoText { width: 100%; height: auto; padding: 8px 10px; resize: vertical; line-height: 1.45; }
+.ilabel { font-size: 12px; color: var(--muted); margin: 12px 0 6px; }
+.ilabel span { color: #a3abb7; }
+.ipunkt { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.ipunkt > span { color: var(--accent); font-size: 18px; width: 12px; text-align: center; }
+.ipunkt input { flex: 1; min-width: 0; }
+.ipunkt button { border: 0; background: transparent; color: var(--danger); font-size: 16px; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+.ipunkt button:hover { background: #fdecec; }
 .raus { height: 34px; padding: 0 10px; border: 1px solid #f1c4c4; border-radius: 8px; background: #fff; color: var(--danger);
   font: inherit; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 .raus svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
@@ -229,6 +247,21 @@ dialog .klein { font-size: 12px; color: var(--muted); margin-top: 12px; line-hei
 <div id="info"></div>
 
 <section id="inhalt">
+  <details id="infoKarte" class="infoKarte">
+    <summary><b>Informationsblatt</b> <span class="zahl" id="zInfo">leer</span>
+      <span class="ihinweis">eigene Seite im Bericht für allgemeine Feststellungen (z.B. Keilriemen defekt, Duschen verkalkt)</span></summary>
+    <div class="iinhalt">
+      <div class="izeilen">
+        <label>Überschrift<input type="text" id="infoTitel"></label>
+        <label>Im Bericht<select id="infoPos"><option value="vorne">vor den Fotos</option><option value="hinten">nach den Fotos</option><option value="aus">nicht anzeigen</option></select></label>
+      </div>
+      <div class="ilabel">Punkte <span>(antippen zeigt deine Vorschläge)</span></div>
+      <div id="infoPunkte"></div>
+      <button class="btn klein" id="infoPlus">+ Punkt hinzufügen</button>
+      <div class="ilabel">Weitere Erläuterungen <span>(freier Text, Absätze mit Enter)</span></div>
+      <textarea id="infoText" rows="4" placeholder="z.B. Gesamthaft war die Abluft stark verschmutzt, die Zuluft dagegen sauber. …"></textarea>
+    </div>
+  </details>
   <div class="abschnitt">Paare <span class="zahl" id="zPaare">0</span>
     <div class="filter"><button id="fAlle" class="an">Alle Paare</button><button id="fAuswahl">Für Kunden ausgewählt (<span id="zAuswahl">0</span>)</button></div></div>
   <div id="paare"></div>
@@ -294,6 +327,10 @@ dialog .klein { font-size: 12px; color: var(--muted); margin-top: 12px; line-hei
   <div class="bezNeu"><input type="text" id="bemEingabe" placeholder="Neue Bemerkung, z.B. Kalkablagerungen lassen sich nicht entfernen"><button class="btn primary" id="bemPlus">Hinzufügen</button></div>
   <div class="vliste" id="bemListe"></div>
   <button class="btn klein" id="bemStandard">Standardliste wiederherstellen</button>
+  <h4>Punkte fürs Informationsblatt</h4>
+  <div class="bezNeu"><input type="text" id="hinEingabe" placeholder="Neuer Punkt, z.B. Zuluft-Monoblock: Keilriemen defekt"><button class="btn primary" id="hinPlus">Hinzufügen</button></div>
+  <div class="vliste" id="hinListe"></div>
+  <button class="btn klein" id="hinStandard">Standardliste wiederherstellen</button>
   <div class="knoepfe">
     <div class="spacer"></div>
     <button class="btn" id="bezZu">Fertig</button>
@@ -414,7 +451,7 @@ async function laden(dateien) {
     paare.forEach((p) => (p.fest = true));
   } else {
     fotos.forEach((f) => URL.revokeObjectURL(f.thumb));
-    fotos = []; paare = []; fotoNachId.clear(); nurAuswahl = false;
+    fotos = []; paare = []; fotoNachId.clear(); nurAuswahl = false; info = infoLeer();
   }
   fehler = []; auswahl = null; geaendert = false;
   zeige('fortschritt');
@@ -477,6 +514,7 @@ async function laden(dateien) {
     if (d.objekt) $('#eObjekt').value = d.objekt;
     if (d.datum != null) $('#eDatum').value = d.datum;
     if (d.unterordner) $('#eUnter').value = d.unterordner;
+    if (d.info && !infoHatInhalt()) info = { ...infoLeer(), ...d.info, punkte: [...(d.info.punkte || [])] };
   }
 
   if (!fotos.length) { zeige('start'); alert('Keine lesbaren Fotos gefunden.' + (fehler.length ? '\n' + fehler.join('\n') : '')); return; }
@@ -487,6 +525,8 @@ async function laden(dateien) {
   einteilen();
   zuordnen();
   if (berichte.length && !bilder.length && !dazu) nurAuswahl = true;   // nur Bericht geöffnet: gleich die Auswahl zeigen
+  infoDarstellen();
+  $('#infoKarte').open = infoHatInhalt();
   zeige('inhalt');
   darstellen();
 }
@@ -1138,6 +1178,33 @@ function hinweisAktualisieren() {
 $('#bAbbrechen').onclick = () => { auswahl = null; darstellen(); };
 
 let nurAuswahl = false;
+
+// Informationsblatt: eigene Seite im Bericht mit allgemeinen Feststellungen
+const infoLeer = () => ({ titel: 'Feststellungen und Hinweise', position: 'vorne', punkte: [], text: '' });
+let info = infoLeer();
+const infoHatInhalt = () => info.position !== 'aus' && (info.punkte.some((x) => x.trim()) || !!info.text.trim());
+function infoZaehler() {
+  const n = info.punkte.filter((x) => x.trim()).length, t = !!info.text.trim();
+  $('#zInfo').textContent = n || t ? [n ? `${n} Punkt${n > 1 ? 'e' : ''}` : '', t ? 'Text' : ''].filter(Boolean).join(' + ') + (info.position === 'aus' ? ' (aus)' : '') : 'leer';
+  $('#infoKarte').classList.toggle('voll', infoHatInhalt());
+}
+function infoDarstellen() {
+  $('#infoTitel').value = info.titel; $('#infoPos').value = info.position; $('#infoText').value = info.text;
+  $('#infoPunkte').innerHTML = info.punkte.map((x, i) => `<div class="ipunkt"><span>•</span><input value="${esc(x)}" autocomplete="off" placeholder="z.B. Zuluft-Monoblock: Keilriemen defekt" data-hinweis="${i}"><button data-infoweg="${i}" title="Punkt löschen">✕</button></div>`).join('');
+  infoZaehler();
+}
+$('#infoTitel').oninput = (e) => { info.titel = e.target.value; };
+$('#infoPos').onchange = (e) => { info.position = e.target.value; infoZaehler(); };
+$('#infoText').oninput = (e) => { info.text = e.target.value; infoZaehler(); };
+$('#infoPunkte').addEventListener('input', (e) => { if (e.target.dataset.hinweis != null) { info.punkte[+e.target.dataset.hinweis] = e.target.value; infoZaehler(); } });
+$('#infoPunkte').addEventListener('click', (e) => {
+  const w = e.target.closest('[data-infoweg]');
+  if (w) { info.punkte.splice(+w.dataset.infoweg, 1); infoDarstellen(); }
+});
+$('#infoPlus').onclick = () => {
+  info.punkte.push(''); infoDarstellen();
+  const felder = document.querySelectorAll('#infoPunkte input'); felder[felder.length - 1].focus();
+};
 // Für den Kunden ausgewählte Paare in der gewünschten Reihenfolge (= Nummern im Ordner)
 function ausgewaehlte() { return paare.filter((p) => p.gewaehlt).sort((a, b) => (a.ordnung || 0) - (b.ordnung || 0)); }
 $('#fAlle').onclick = () => { nurAuswahl = false; darstellen(); };
@@ -1152,7 +1219,15 @@ const BEM_STANDARD = ['Kalkablagerungen – lassen sich nicht entfernen',
   'Leichter brauner Film durch Feuchtigkeit – nicht abwischbar',
   'Altersbedingte Verfärbung des Kanals',
   'Korrosion am Kanal festgestellt'];
+const HIN_STANDARD = ['Zuluft-Monoblock: Keilriemen defekt – Ersatz empfohlen',
+  'Abluft-Monoblock: Keilriemen defekt – Ersatz empfohlen',
+  'Kanäle in den Duschen stark verkalkt',
+  'Abluft stark verschmutzt, Zuluft sauber',
+  'Hohe Verschmutzung in den Abluftkanälen',
+  'Filter verschmutzt – Wechsel empfohlen',
+  'Fehlende oder schwer zugängliche Revisionsöffnungen'];
 const LISTEN = {
+  hinweis: { schluessel: 'vn-hinweise-liste', standard: HIN_STANDARD },
   titel: { schluessel: 'vn-bezeichnungen-liste', standard: BEZ_STANDARD },
   bemerkung: { schluessel: 'vn-bemerkungen-liste', standard: BEM_STANDARD },
 };
@@ -1162,7 +1237,7 @@ function listeLaden(art) {
 }
 function listeSpeichern(art, l) { try { localStorage.setItem(LISTEN[art].schluessel, JSON.stringify(l)); } catch {} }
 const bezLaden = () => listeLaden('titel');
-const feldArt = (el) => (el && el.dataset ? (el.dataset.titel ? 'titel' : el.dataset.bemerkung ? 'bemerkung' : null) : null);
+const feldArt = (el) => (el && el.dataset ? (el.dataset.titel ? 'titel' : el.dataset.bemerkung ? 'bemerkung' : el.dataset.hinweis != null ? 'hinweis' : null) : null);
 
 // Vorschlags-Menü unter dem Feld
 const bezMenu = $('#bezMenu');
@@ -1192,15 +1267,18 @@ bezMenu.addEventListener('click', (e) => {
   if (!b || !bezFeld) return;
   const art = feldArt(bezFeld);
   bezFeld.value = b.dataset.bez;
-  const paar = paare.find((x) => x.id === +bezFeld.dataset[art]);
-  if (paar) { paar[art] = b.dataset.bez; geaendert = true; }
+  if (art === 'hinweis') { info.punkte[+bezFeld.dataset.hinweis] = b.dataset.bez; infoZaehler(); }
+  else {
+    const paar = paare.find((x) => x.id === +bezFeld.dataset[art]);
+    if (paar) { paar[art] = b.dataset.bez; geaendert = true; }
+  }
   bezFeld.blur();
   bezMenuZu();
 });
 
 // Dialog: beide Listen von Hand pflegen
 function bezDialog() {
-  for (const [art, k] of [['titel', 'bez'], ['bemerkung', 'bem']]) {
+  for (const [art, k] of [['titel', 'bez'], ['bemerkung', 'bem'], ['hinweis', 'hin']]) {
     const eingabe = $(`#${k}Eingabe`), liste = $(`#${k}Liste`);
     const zeichnen = () => {
       liste.innerHTML = listeLaden(art).map((b, i) => `<span>${esc(b)}<button data-weg="${i}" title="Löschen">✕</button></span>`).join('') ||
@@ -1342,6 +1420,13 @@ function bemerkungenDatei() {
     ? `${String(i + 1).padStart(breite, '0')} ${p.titel || ''}: ${p.bemerkung.trim()}`.replace(/ :/, ':') : null).filter(Boolean);
   return zeilen.length ? new Blob(['\ufeff' + zeilen.join('\r\n') + '\r\n'], { type: 'text/plain' }) : null;
 }
+function infoDatei() {
+  if (!infoHatInhalt()) return null;
+  const zeilen = [info.titel || 'Feststellungen und Hinweise', ''];
+  info.punkte.filter((x) => x.trim()).forEach((x) => zeilen.push('• ' + x.trim()));
+  if (info.text.trim()) zeilen.push('', info.text.trim());
+  return new Blob(['\ufeff' + zeilen.join('\r\n').replace(/\r?\n/g, '\r\n') + '\r\n'], { type: 'text/plain' });
+}
 // iPhone-Fotos in volle Grösse als JPG umwandeln, alle anderen unverändert
 async function exportInhalt(x) {
   if (!x.heic) return x.foto.datei;
@@ -1387,7 +1472,9 @@ $('#bKopie').onclick = async () => {
     }
     const bem = bemerkungenDatei();
     if (bem) { const h = await unter.getFileHandle('Bemerkungen.txt', { create: true }); const w = await h.createWritable(); await w.write(bem); await w.close(); }
-    status(`Fertig: ${liste.length} Fotos${bem ? ' und Bemerkungen.txt' : ''} in „${ziel.name}\\${unterName}“ gespeichert.`);
+    const inf = infoDatei();
+    if (inf) { const h = await unter.getFileHandle('Informationsblatt.txt', { create: true }); const w = await h.createWritable(); await w.write(inf); await w.close(); }
+    status(`Fertig: ${liste.length} Fotos${bem ? ', Bemerkungen.txt' : ''}${inf ? ', Informationsblatt.txt' : ''} in „${ziel.name}\\${unterName}“ gespeichert.`);
   } catch (e) { status(''); alert('Speichern fehlgeschlagen: ' + e.message); }
 };
 
@@ -1402,6 +1489,8 @@ $('#bZip').onclick = async () => {
   }
   const bem = bemerkungenDatei();
   if (bem) zip.file(`${unterName}/Bemerkungen.txt`, bem, { binary: true });
+  const inf = infoDatei();
+  if (inf) zip.file(`${unterName}/Informationsblatt.txt`, inf, { binary: true });
   status('ZIP wird erstellt …');
   const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', streamFiles: true },
     (m) => status(`ZIP wird erstellt … ${Math.round(m.percent)} %`));
@@ -1439,7 +1528,7 @@ async function jpegFuerPdf(f) {
 
 $('#bPdf').onclick = async () => {
   const ep = exportPaare();
-  if (!ep.length) { alert('Es gibt keine Paare für den Bericht.'); return; }
+  if (!ep.length && !infoHatInhalt()) { alert('Es gibt keine Paare für den Bericht.'); return; }
   const { PDFDocument, StandardFonts, rgb, PDFName, PDFHexString } = PDFLib;
   const doc = await PDFDocument.create();
   const schrift = await doc.embedFont(StandardFonts.Helvetica);
@@ -1451,15 +1540,45 @@ $('#bPdf').onclick = async () => {
   const oben = H - M - 46, unten = M + 20, zeileH = (oben - unten) / 2, spalteW = (W - 2 * M - LUECKE) / 2;
   const seiten = Math.ceil(ep.length / 2);
   const projekt = { app: 'vorher-nachher', version: 1, titel: $('#eTitel').value, objekt: $('#eObjekt').value,
-    datum: $('#eDatum').value, unterordner: $('#eUnter').value, paare: [] };
-
-  for (let s = 0; s < seiten; s++) {
+    datum: $('#eDatum').value, unterordner: $('#eUnter').value, info, paare: [] };
+  const neueSeite = () => {
     const seite = doc.addPage([W, H]);
     seite.drawText(titel, { x: M, y: H - M - 16, size: 16, font: fett, color: dunkel });
     if (unter) seite.drawText(unter, { x: M, y: H - M - 32, size: 10, font: schrift, color: grau });
     seite.drawLine({ start: { x: M, y: H - M - 40 }, end: { x: W - M, y: H - M - 40 }, thickness: 0.7, color: rgb(0.8, 0.83, 0.87) });
-    const fuss = `Seite ${s + 1} / ${seiten}`;
-    seite.drawText(fuss, { x: W - M - schrift.widthOfTextAtSize(fuss, 8), y: M, size: 8, font: schrift, color: grau });
+    return seite;
+  };
+  // Informationsblatt: Überschrift, Punkte mit •, freier Text; bei viel Text auf mehrere Seiten
+  const infoSeiten = () => {
+    if (!infoHatInhalt()) return;
+    let seite = neueSeite(), y = H - M - 72;
+    const platz = (h) => { if (y - h < M + 28) { seite = neueSeite(); y = H - M - 72; } };
+    seite.drawText(pdfText(info.titel || 'Feststellungen und Hinweise'), { x: M, y, size: 14, font: fett, color: dunkel });
+    y -= 28;
+    for (const punkt of info.punkte.map((x) => pdfText(x).trim()).filter(Boolean)) {
+      const zeilen = umbrechen(punkt, schrift, 11, W - 2 * M - 18);
+      platz(zeilen.length * 15);
+      seite.drawText('•', { x: M + 3, y, size: 11, font: fett, color: rgb(0.06, 0.46, 0.43) });
+      zeilen.forEach((z, k) => seite.drawText(z, { x: M + 18, y: y - k * 15, size: 11, font: schrift, color: dunkel }));
+      y -= zeilen.length * 15 + 7;
+    }
+    if (info.text.trim()) {
+      y -= 8;
+      for (const absatz of info.text.replace(/\r/g, '').split('\n').map(pdfText)) {
+        if (!absatz.trim()) { y -= 8; continue; }
+        for (const z of umbrechen(absatz, schrift, 11, W - 2 * M)) {
+          platz(15);
+          seite.drawText(z, { x: M, y, size: 11, font: schrift, color: dunkel });
+          y -= 15;
+        }
+        y -= 5;
+      }
+    }
+  };
+  if (info.position === 'vorne') infoSeiten();
+
+  for (let s = 0; s < seiten; s++) {
+    const seite = neueSeite();
 
     for (let r = 0; r < 2; r++) {
       const i = s * 2 + r;
@@ -1492,6 +1611,12 @@ $('#bPdf').onclick = async () => {
       projekt.paare.push(eintrag);
     }
   }
+  if (info.position === 'hinten') infoSeiten();
+  const alleSeiten = doc.getPages();
+  alleSeiten.forEach((seite, k) => {
+    const fuss = `Seite ${k + 1} / ${alleSeiten.length}`;
+    seite.drawText(fuss, { x: W - M - schrift.widthOfTextAtSize(fuss, 8), y: M, size: 8, font: schrift, color: grau });
+  });
   // Arbeitsdaten unsichtbar im PDF ablegen, damit der Bericht später wieder geöffnet und erweitert werden kann
   doc.getInfoDict().set(PDFName.of('VorherNachherProjekt'), PDFHexString.fromText(JSON.stringify(projekt)));
   doc.setTitle(titel + ($('#eObjekt').value ? ' – ' + $('#eObjekt').value : ''));
@@ -1515,6 +1640,7 @@ $('#bInstall').onclick = async () => {
 };
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+infoDarstellen();
 zeige('start');
 </script>
 </body>

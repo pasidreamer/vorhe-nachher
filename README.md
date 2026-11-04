@@ -45,6 +45,13 @@ Der Regler „mehr Paare ↔ nur sichere“ verschiebt die Schwelle.
   „Bericht (PDF) öffnen“ oder PDF hineinziehen → alles ist wieder da. Danach den Objektordner dazunehmen →
   „Hinzufügen“: die Paare aus dem Bericht bleiben, neue Fotos werden zugeordnet, doppelte werden erkannt.
 
+## Informationsblatt
+
+- Oben über den Paaren: „Informationsblatt“ aufklappen. Überschrift, Punkte (z.B. „Zuluft-Monoblock: Keilriemen defekt“,
+  „Kanäle in den Duschen stark verkalkt“) und freier Text. Wird im PDF als eigene Seite vor oder nach den Fotos gedruckt
+  (oder gar nicht), im Ordner/ZIP als `Informationsblatt.txt`, und beim Wieder-Öffnen des Berichts wiederhergestellt.
+- Vorschläge für die Punkte pflegt man im Dialog „Bezeichnungen“ (dritte Liste).
+
 ## Speichern
 
 - **PDF-Bericht**: zwei Paare pro A4-Seite, Vorher links, Nachher rechts, mit Überschrift, Objekt, Datum.
