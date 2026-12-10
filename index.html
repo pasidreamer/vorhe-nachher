@@ -73,6 +73,27 @@ button { font: inherit; }
 .paar { background: #fff; border-radius: 14px; border: 2px solid transparent; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 10px; }
 .paar.pruefen { border-color: #f3c47a; background: #fffcf6; }
 .paar.gewaehlt { border-color: var(--accent); background: #f2fbf9; }
+.zeile2 { display: flex; gap: 8px; margin: -2px 0 8px; flex-wrap: wrap; }
+.bereichFeld { width: 200px; height: 32px; border: 1px solid #b9ddd8; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 13px;
+  font-weight: 600; color: var(--accent); background: #f2fbf9; }
+.bereichFeld::placeholder { color: #9cc9c2; font-weight: 400; }
+.bereichFeld:focus { outline: none; border-color: var(--accent); background: #fff; }
+.zeile2 .bemerkung { flex: 1; min-width: 200px; margin: 0; }
+.bereichKopf { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 6px 4px;
+  border-bottom: 3px solid var(--accent); font-size: 18px; color: var(--accent); }
+.bereichKopf .zahl { background: var(--accent-soft); border-radius: 20px; padding: 1px 10px; font-size: 13px; color: var(--accent); }
+.bereichKopf.ohne { color: var(--muted); border-color: var(--line); }
+.mark { display: inline-flex; align-items: center; cursor: pointer; }
+.mark input { width: 24px; height: 24px; accent-color: var(--accent); cursor: pointer; }
+.paar.markiert { border-color: #7fb6ad; background: #eef8f6; }
+.markknopf { margin: 0 0 0 auto; }
+.markknopf.an { background: var(--accent); color: #fff; border-color: var(--accent); }
+#massen { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(980px, calc(100% - 24px)); z-index: 21;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: #0f3f3b; color: #fff;
+  box-shadow: 0 6px 20px rgba(0,0,0,.3); font-size: 14px; }
+#massen[hidden] { display: none; }
+#massen input { height: 40px; border: 0; border-radius: 8px; padding: 0 10px; font: inherit; flex: 1; min-width: 160px; }
+#massen .btn { height: 40px; }
 .bemerkung { display: block; width: 100%; height: 32px; margin: -2px 0 8px; border: 1px dashed var(--line); border-radius: 8px; padding: 0 8px;
   font: inherit; font-size: 13px; background: transparent; color: var(--text); }
 .bemerkung::placeholder { color: #a3abb7; font-style: italic; }
@@ -107,7 +128,7 @@ button { font: inherit; }
 .raus svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
 .raus:hover { background: #fdecec; }
 .ikon:disabled { opacity: .25; pointer-events: none; }
-.filter { display: inline-flex; margin-left: auto; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-weight: 400; }
+.filter { display: inline-flex; margin-left: 8px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-weight: 400; }
 .filter button { border: 0; background: #fff; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; color: var(--muted); }
 .filter button.an { background: var(--accent); color: #fff; }
 dialog .wahl { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; font-size: 14px; }
@@ -271,6 +292,7 @@ dialog .klein { font-size: 12px; color: var(--muted); margin-top: 12px; line-hei
     </div>
   </details>
   <div class="abschnitt">Paare <span class="zahl" id="zPaare">0</span>
+    <button class="btn klein markknopf" id="bMarkieren" title="Mehrere Paare ankreuzen und auf einmal einem Bereich zuweisen">☑ Mehrere markieren</button>
     <div class="filter"><button id="fAlle" class="an">Alle Paare</button><button id="fAuswahl">Für Kunden ausgewählt (<span id="zAuswahl">0</span>)</button></div></div>
   <div id="paare"></div>
   <div class="abschnitt" id="poolKopf">Ohne Partner <span class="zahl" id="zPool">0</span></div>
@@ -323,6 +345,14 @@ dialog .klein { font-size: 12px; color: var(--muted); margin-top: 12px; line-hei
 </dialog>
 
 <div id="bezMenu" hidden></div>
+<div id="massen" hidden>
+  <span><b id="massenZahl">0</b> Paare markiert</span>
+  <input type="text" id="massenBereich" data-bereich="massen" autocomplete="off" placeholder="Bereich, z.B. Küche">
+  <button class="btn primary" id="massenZuweisen">Bereich zuweisen</button>
+  <button class="btn" id="massenKunde">Für Kunden auswählen</button>
+  <button class="btn" id="massenAlle">Alle markieren</button>
+  <button class="btn" id="massenFertig">Fertig</button>
+</div>
 <dialog id="dBez">
   <h3>Vorschlagslisten</h3>
   <div class="klein" style="margin-top:0">Diese Vorschläge erscheinen, wenn du in das Feld „Bezeichnung“ bzw. „Bemerkung“ eines Paars tippst.
@@ -339,6 +369,10 @@ dialog .klein { font-size: 12px; color: var(--muted); margin-top: 12px; line-hei
   <div class="bezNeu"><input type="text" id="hinEingabe" placeholder="Neuer Punkt, z.B. Zuluft-Monoblock: Keilriemen defekt"><button class="btn primary" id="hinPlus">Hinzufügen</button></div>
   <div class="vliste" id="hinListe"></div>
   <button class="btn klein" id="hinStandard">Standardliste wiederherstellen</button>
+  <h4>Bereiche (z.B. Küche, Turnhalle)</h4>
+  <div class="bezNeu"><input type="text" id="berEingabe" placeholder="Neuer Bereich, z.B. Garderobe Damen"><button class="btn primary" id="berPlus">Hinzufügen</button></div>
+  <div class="vliste" id="berListe"></div>
+  <button class="btn klein" id="berStandard">Standardliste wiederherstellen</button>
   <div class="knoepfe">
     <div class="spacer"></div>
     <button class="btn" id="bezZu">Fertig</button>
@@ -459,7 +493,7 @@ async function laden(dateien) {
     paare.forEach((p) => (p.fest = true));
   } else {
     fotos.forEach((f) => URL.revokeObjectURL(f.thumb));
-    fotos = []; paare = []; fotoNachId.clear(); nurAuswahl = false; info = infoLeer();
+    fotos = []; paare = []; fotoNachId.clear(); nurAuswahl = false; info = infoLeer(); bereichReihe = []; markiert.clear();
   }
   fehler = []; auswahl = null; geaendert = false;
   zeige('fortschritt');
@@ -514,7 +548,7 @@ async function laden(dateien) {
     for (const bp of b.paare) {
       const v = fotoVon.get(bp.vorher.original || bp.vorher), n = fotoVon.get(bp.nachher.original || bp.nachher);
       if (!v || !n) continue;
-      paare.push({ id: naechsteId++, vorher: v.id, nachher: n.id, titel: bp.titel, bemerkung: bp.bemerkung,
+      paare.push({ id: naechsteId++, vorher: v.id, nachher: n.id, titel: bp.titel, bemerkung: bp.bemerkung, bereich: bp.bereich || '',
         status: 'hand', gewaehlt: true, ordnung: ++ordnung, fest: true });
     }
     const d = b.daten;
@@ -522,6 +556,7 @@ async function laden(dateien) {
     if (d.objekt) $('#eObjekt').value = d.objekt;
     if (d.datum != null) $('#eDatum').value = d.datum;
     if (d.unterordner) $('#eUnter').value = d.unterordner;
+    for (const n of d.bereiche || []) if (!bereichReihe.some((x) => bereichKey(x) === bereichKey(n))) bereichReihe.push(n);
     if (d.info && !infoHatInhalt()) info = { ...infoLeer(), ...d.info, punkte: [...(d.info.punkte || [])] };
   }
 
@@ -556,7 +591,7 @@ async function berichtLesen(datei) {
     return {
       daten: d,
       paare: d.paare.map((p) => ({
-        titel: p.titel || '', bemerkung: p.bemerkung || '',
+        titel: p.titel || '', bemerkung: p.bemerkung || '', bereich: p.bereich || '',
         vorher: zuDatei(bytes(p.vorher.bild), p.vorher.name, p.vorher.zeit, 'dreckig'),
         nachher: zuDatei(bytes(p.nachher.bild), p.nachher.name, p.nachher.zeit, 'sauber'),
       })),
@@ -1073,14 +1108,16 @@ function darstellen() {
     ` · ${pool.length} ohne Partner · Reihenfolge nach: ${zeitQuelle || 'Dateiname (keine Aufnahmezeit gefunden)'}` +
     (kiFehler ? ' · ' + kiFehler : '') + (nD || nS ? ' · Tipp: „verschmutzt/sauber“ antippen, falls falsch erkannt.' : '');
 
-  const liste = nurAuswahl ? ausgewaehlte() : paare;
-  $('#paare').innerHTML = liste.map((p, i) => {
+  const pfeile = (k, n) => `<button class="ikon" data-aktion="hoch" title="Nach vorne"${k ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="ikon" data-aktion="runter" title="Nach hinten"${k < n - 1 ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>`;
+  const karte = (p, nr, zug) => {
     const a = fotoNachId.get(p.vorher), b = fotoNachId.get(p.nachher);
     const badge = { sicher: 'sicher', pruefen: 'bitte prüfen', hand: 'von Hand' }[p.status];
-    return `<div class="paar${p.gewaehlt ? ' gewaehlt' : p.status === 'pruefen' ? ' pruefen' : ''}" data-paar="${p.id}">
+    const m = markiert.has(p.id);
+    return `<div class="paar${m ? ' markiert' : p.gewaehlt ? ' gewaehlt' : p.status === 'pruefen' ? ' pruefen' : ''}" data-paar="${p.id}">
       <div class="kopf">
-        <span class="nr">${i + 1}</span>
-        ${nurAuswahl ? `<button class="ikon" data-aktion="hoch" title="Nach vorne"${i ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="ikon" data-aktion="runter" title="Nach hinten"${i < liste.length - 1 ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>` : ''}
+        ${markModus ? `<label class="mark" title="Markieren"><input type="checkbox" data-mark="${p.id}"${m ? ' checked' : ''}></label>` : ''}
+        <span class="nr">${nr}</span>
+        ${zug || ''}
         <button class="stern${p.gewaehlt ? ' an' : ''}" data-aktion="waehlen" title="Dieses Paar kommt in den Vorher-Nachher-Ordner für den Kunden"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.4l-5.6 2.9 1.1-6.2L3 9.7l6.2-.9z"/></svg>${p.gewaehlt ? 'Für Kunden' : 'Auswählen'}</button>
         <input class="titel" value="${esc(p.titel)}" placeholder="Bezeichnung, z.B. Abluftkanal" autocomplete="off" data-titel="${p.id}">
         <span class="badge ${p.status}">${badge}</span>
@@ -1088,10 +1125,27 @@ function darstellen() {
         <button class="ikon" data-aktion="tauschen" title="Vorher/Nachher tauschen">${SVG.tauschen}</button>
         <button class="raus" data-aktion="trennen" title="Kein Paar – beide Fotos zurück zu „Ohne Partner“">${SVG.trennen}Raus</button>
       </div>
-      <input class="bemerkung" value="${esc(p.bemerkung || '')}" placeholder="Bemerkung für den Kunden (optional), z.B. Kalkablagerungen" autocomplete="off" data-bemerkung="${p.id}">
+      <div class="zeile2">
+        <input class="bereichFeld" value="${esc(p.bereich || '')}" placeholder="Bereich, z.B. Küche" autocomplete="off" data-bereich="${p.id}">
+        <input class="bemerkung" value="${esc(p.bemerkung || '')}" placeholder="Bemerkung für den Kunden (optional), z.B. Kalkablagerungen" autocomplete="off" data-bemerkung="${p.id}">
+      </div>
       <div class="bilder">${fotoHtml(a, 'vorher')}<div class="zwischen">${SVG.pfeil}${abstand(a, b)}</div>${fotoHtml(b, 'nachher')}</div>
     </div>`;
-  }).join('') || (nurAuswahl ? '<div class="leer">Noch nichts ausgewählt. Bei „Alle Paare“ auf „Auswählen“ tippen.</div>' : '') || '<div class="leer">Noch keine Paare. Tippe zwei Fotos unten nacheinander an, um ein Paar zu bilden – oder schiebe den Regler Richtung „mehr Vorschläge“ und tippe „Neu zuordnen“.</div>';
+  };
+  let html = '';
+  if (nurAuswahl) {
+    // Kunden-Ansicht: nach Bereich gruppiert, Nummern wie im PDF und im Ordner
+    const gruppen = bereichOrdnen(ausgewaehlteRoh()), mit = gruppen.some((g) => g.name);
+    const benannt = gruppen.filter((g) => g.name).length;
+    let nr = 0;
+    html = gruppen.map((g, gi) => (mit
+      ? `<div class="bereichKopf${g.name ? '' : ' ohne'}"><b>${esc(g.name || 'Ohne Bereich')}</b><span class="zahl">${g.paare.length} Paar${g.paare.length > 1 ? 'e' : ''}</span>` +
+        (g.name ? `<button class="ikon" data-bereichzug="${gi}:-1" title="Bereich nach vorne"${gi ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="ikon" data-bereichzug="${gi}:1" title="Bereich nach hinten"${gi < benannt - 1 ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>` : '') + '</div>'
+      : '') + g.paare.map((p, k) => karte(p, ++nr, pfeile(k, g.paare.length))).join('')).join('');
+  } else html = paare.map((p, i) => karte(p, i + 1, '')).join('');
+  $('#paare').innerHTML = html || (nurAuswahl ? '<div class="leer">Noch nichts ausgewählt. Bei „Alle Paare“ auf „Auswählen“ tippen.</div>' : '') || '<div class="leer">Noch keine Paare. Tippe zwei Fotos unten nacheinander an, um ein Paar zu bilden – oder schiebe den Regler Richtung „mehr Vorschläge“ und tippe „Neu zuordnen“.</div>';
+  $('#bMarkieren').classList.toggle('an', markModus);
+  massenAktualisieren();
 
   $('#poolKopf').hidden = $('#pool').hidden = nurAuswahl;
   $('#pool').innerHTML = pool.map((f) => fotoHtml(f, '')).join('') || '<div class="leer">Alle Fotos sind einem Paar zugeordnet.</div>';
@@ -1101,6 +1155,22 @@ function darstellen() {
 
 /* ---------- Antippen: auswählen, tauschen, Paar bilden ---------- */
 $('#inhalt').addEventListener('click', (e) => {
+  const zug = e.target.closest('[data-bereichzug]');
+  if (zug) {
+    const [gi, dir] = zug.dataset.bereichzug.split(':').map(Number);
+    const namen = bereichOrdnen(ausgewaehlteRoh()).filter((g) => g.name).map((g) => g.name);
+    const a = bereichReihe.findIndex((n) => bereichKey(n) === bereichKey(namen[gi]));
+    const b = bereichReihe.findIndex((n) => bereichKey(n) === bereichKey(namen[gi + dir]));
+    if (a >= 0 && b >= 0) [bereichReihe[a], bereichReihe[b]] = [bereichReihe[b], bereichReihe[a]];
+    geaendert = true; darstellen(); return;
+  }
+  const mark = e.target.closest('[data-mark]');
+  if (mark) {
+    const id = +mark.dataset.mark;
+    if (mark.checked) markiert.add(id); else markiert.delete(id);
+    mark.closest('.paar').classList.toggle('markiert', mark.checked);
+    massenAktualisieren(); return;
+  }
   const knopf = e.target.closest('[data-aktion]');
   if (knopf) {
     const p = paare.find((x) => x.id === +knopf.closest('[data-paar]').dataset.paar);
@@ -1108,7 +1178,7 @@ $('#inhalt').addEventListener('click', (e) => {
     if (knopf.dataset.aktion === 'trennen') { paare = paare.filter((x) => x !== p); geaendert = true; darstellen(); }
     if (knopf.dataset.aktion === 'gross') grossOeffnen(paare.indexOf(p));
     if (knopf.dataset.aktion === 'hoch' || knopf.dataset.aktion === 'runter') {
-      const a = ausgewaehlte(), i = a.indexOf(p), j = i + (knopf.dataset.aktion === 'hoch' ? -1 : 1);
+      const a = ausgewaehlte().filter((x) => bereichKey(x.bereich) === bereichKey(p.bereich)), i = a.indexOf(p), j = i + (knopf.dataset.aktion === 'hoch' ? -1 : 1);
       if (a[j]) [p.ordnung, a[j].ordnung] = [a[j].ordnung, p.ordnung];
       geaendert = true; darstellen();
     }
@@ -1144,6 +1214,7 @@ $('#inhalt').addEventListener('input', (e) => {
   const d = e.target.dataset || {};
   if (d.titel) { paare.find((p) => p.id === +d.titel).titel = e.target.value; geaendert = true; }
   if (d.bemerkung) { paare.find((p) => p.id === +d.bemerkung).bemerkung = e.target.value; geaendert = true; }
+  if (d.bereich && d.bereich !== 'massen') { paare.find((p) => p.id === +d.bereich).bereich = e.target.value; geaendert = true; }
 });
 
 function platz(id) {
@@ -1215,7 +1286,49 @@ $('#infoPlus').onclick = () => {
   const felder = document.querySelectorAll('#infoPunkte input'); felder[felder.length - 1].focus();
 };
 // Für den Kunden ausgewählte Paare in der gewünschten Reihenfolge (= Nummern im Ordner)
-function ausgewaehlte() { return paare.filter((p) => p.gewaehlt).sort((a, b) => (a.ordnung || 0) - (b.ordnung || 0)); }
+function ausgewaehlteRoh() { return paare.filter((p) => p.gewaehlt).sort((a, b) => (a.ordnung || 0) - (b.ordnung || 0)); }
+// … gruppiert nach Bereich (Küche, Turnhalle …) = Reihenfolge in Ansicht, PDF und Ordner
+function ausgewaehlte() { return bereichOrdnen(ausgewaehlteRoh()).flatMap((g) => g.paare); }
+
+// Bereiche: Reihenfolge der Bereiche (veränderbar mit den Pfeilen im Bereichskopf)
+let bereichReihe = [];
+const bereichKey = (n) => (n || '').trim().replace(/\s+/g, ' ').toLowerCase();
+function bereichOrdnen(liste) {
+  const gruppen = new Map();
+  for (const p of liste) {
+    const k = bereichKey(p.bereich);
+    if (!gruppen.has(k)) gruppen.set(k, { name: (p.bereich || '').trim().replace(/\s+/g, ' '), paare: [] });
+    gruppen.get(k).paare.push(p);
+  }
+  for (const [k, g] of gruppen) if (k && !bereichReihe.some((n) => bereichKey(n) === k)) bereichReihe.push(g.name);
+  const pos = (k) => (k ? bereichReihe.findIndex((n) => bereichKey(n) === k) : Infinity);
+  return [...gruppen.entries()].sort((a, b) => pos(a[0]) - pos(b[0])).map(([, g]) => g);
+}
+const bereicheImEinsatz = () => [...new Map(paare.filter((p) => bereichKey(p.bereich)).map((p) => [bereichKey(p.bereich), p.bereich.trim()])).values()];
+
+// Mehrere Paare markieren und auf einmal einem Bereich zuweisen
+let markModus = false;
+const markiert = new Set();
+function massenAktualisieren() {
+  $('#massen').hidden = !markModus;
+  $('#massenZahl').textContent = markiert.size;
+  $('#massenZuweisen').disabled = $('#massenKunde').disabled = !markiert.size;
+}
+$('#bMarkieren').onclick = () => { markModus = !markModus; if (!markModus) markiert.clear(); darstellen(); };
+$('#massenFertig').onclick = () => { markModus = false; markiert.clear(); darstellen(); };
+$('#massenAlle').onclick = () => { (nurAuswahl ? ausgewaehlte() : paare).forEach((p) => markiert.add(p.id)); darstellen(); };
+$('#massenZuweisen').onclick = () => {
+  const name = $('#massenBereich').value.trim().replace(/\s+/g, ' ');
+  if (!name && !confirm('Kein Bereich eingetragen – den markierten Paaren den Bereich wegnehmen?')) return;
+  paare.forEach((p) => { if (markiert.has(p.id)) p.bereich = name; });
+  markiert.clear(); geaendert = true; darstellen();
+};
+$('#massenKunde').onclick = () => {
+  let o = Math.max(0, ...paare.map((p) => p.ordnung || 0));
+  paare.forEach((p) => { if (markiert.has(p.id) && !p.gewaehlt) { p.gewaehlt = true; p.ordnung = ++o; } });
+  markiert.clear(); geaendert = true; darstellen();
+};
+$('#massenBereich').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); bezMenuZu(); $('#massenZuweisen').click(); } };
 $('#fAlle').onclick = () => { nurAuswahl = false; darstellen(); };
 $('#fAuswahl').onclick = () => { nurAuswahl = true; darstellen(); };
 
@@ -1235,7 +1348,9 @@ const HIN_STANDARD = ['Zuluft-Monoblock: Keilriemen defekt – Ersatz empfohlen'
   'Hohe Verschmutzung in den Abluftkanälen',
   'Filter verschmutzt – Wechsel empfohlen',
   'Fehlende oder schwer zugängliche Revisionsöffnungen'];
+const BER_STANDARD = ['Küche', 'Turnhalle', 'WC / Nasszellen', 'Garderobe / Duschen', 'Technikraum', 'Büros', 'Restaurant', 'Lager'];
 const LISTEN = {
+  bereich: { schluessel: 'vn-bereiche-liste', standard: BER_STANDARD },
   hinweis: { schluessel: 'vn-hinweise-liste', standard: HIN_STANDARD },
   titel: { schluessel: 'vn-bezeichnungen-liste', standard: BEZ_STANDARD },
   bemerkung: { schluessel: 'vn-bemerkungen-liste', standard: BEM_STANDARD },
@@ -1246,7 +1361,7 @@ function listeLaden(art) {
 }
 function listeSpeichern(art, l) { try { localStorage.setItem(LISTEN[art].schluessel, JSON.stringify(l)); } catch {} }
 const bezLaden = () => listeLaden('titel');
-const feldArt = (el) => (el && el.dataset ? (el.dataset.titel ? 'titel' : el.dataset.bemerkung ? 'bemerkung' : el.dataset.hinweis != null ? 'hinweis' : null) : null);
+const feldArt = (el) => (el && el.dataset ? (el.dataset.titel ? 'titel' : el.dataset.bemerkung ? 'bemerkung' : el.dataset.bereich ? 'bereich' : el.dataset.hinweis != null ? 'hinweis' : null) : null);
 
 // Vorschlags-Menü unter dem Feld
 const bezMenu = $('#bezMenu');
@@ -1254,7 +1369,11 @@ let bezFeld = null;
 function bezMenuZeigen(feld) {
   bezFeld = feld;
   const such = feld.value.trim().toLowerCase();
-  const alle = listeLaden(feldArt(feld));
+  const art = feldArt(feld);
+  // Bereiche: zuerst die in diesem Einsatz schon benutzten, dann die eigene Liste
+  const alle = art === 'bereich'
+    ? [...new Map([...bereicheImEinsatz(), ...listeLaden('bereich')].map((n) => [bereichKey(n), n])).values()]
+    : listeLaden(art);
   const treffer = alle.filter((b) => b.toLowerCase().includes(such) && b.toLowerCase() !== such);
   bezMenu.innerHTML = (treffer.length ? treffer : alle).map((b) => `<button data-bez="${esc(b)}">${esc(b)}</button>`).join('') +
     '<button class="bearbeiten" data-bez-bearbeiten>✎ Liste bearbeiten</button>';
@@ -1268,6 +1387,8 @@ function bezMenuZu() { bezMenu.hidden = true; bezFeld = null; }
 document.addEventListener('focusin', (e) => { if (feldArt(e.target)) bezMenuZeigen(e.target); });
 document.addEventListener('focusout', (e) => { if (e.target === bezFeld) setTimeout(() => { if (document.activeElement !== bezFeld) bezMenuZu(); }, 150); });
 $('#inhalt').addEventListener('input', (e) => { if (e.target === bezFeld) bezMenuZeigen(e.target); });
+$('#massen').addEventListener('input', (e) => { if (e.target === bezFeld) bezMenuZeigen(e.target); });
+$('#inhalt').addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.bereich && nurAuswahl) setTimeout(darstellen, 0); });
 window.addEventListener('scroll', () => { if (bezFeld) bezMenuZeigen(bezFeld); }, true);
 bezMenu.addEventListener('mousedown', (e) => e.preventDefault());   // Feld behält den Fokus
 bezMenu.addEventListener('click', (e) => {
@@ -1277,7 +1398,12 @@ bezMenu.addEventListener('click', (e) => {
   const art = feldArt(bezFeld);
   bezFeld.value = b.dataset.bez;
   if (art === 'hinweis') { info.punkte[+bezFeld.dataset.hinweis] = b.dataset.bez; infoZaehler(); }
-  else {
+  else if (art === 'bereich' && bezFeld.dataset.bereich === 'massen') { /* Sammel-Zuweisung: nur Feld füllen */ }
+  else if (art === 'bereich') {
+    const paar = paare.find((x) => x.id === +bezFeld.dataset.bereich);
+    if (paar) { paar.bereich = b.dataset.bez; geaendert = true; }
+    if (nurAuswahl) setTimeout(darstellen, 0);
+  } else {
     const paar = paare.find((x) => x.id === +bezFeld.dataset[art]);
     if (paar) { paar[art] = b.dataset.bez; geaendert = true; }
   }
@@ -1287,7 +1413,7 @@ bezMenu.addEventListener('click', (e) => {
 
 // Dialog: beide Listen von Hand pflegen
 function bezDialog() {
-  for (const [art, k] of [['titel', 'bez'], ['bemerkung', 'bem'], ['hinweis', 'hin']]) {
+  for (const [art, k] of [['titel', 'bez'], ['bemerkung', 'bem'], ['hinweis', 'hin'], ['bereich', 'ber']]) {
     const eingabe = $(`#${k}Eingabe`), liste = $(`#${k}Liste`);
     const zeichnen = () => {
       liste.innerHTML = listeLaden(art).map((b, i) => `<span>${esc(b)}<button data-weg="${i}" title="Löschen">✕</button></span>`).join('') ||
@@ -1405,11 +1531,14 @@ const basisName = () => sauber(['Vorher-Nachher', $('#eObjekt').value, datumCH()
 const status = (t) => ($('#exportStatus').textContent = t);
 
 function exportPaare() {
-  return $('#uAuswahl').checked ? ausgewaehlte() : paare;
+  return $('#uAuswahl').checked ? ausgewaehlte() : bereichOrdnen(paare).flatMap((g) => g.paare);
 }
 function dateiListe() {
   const liste = [], ep = exportPaare();
   const breite = Math.max(2, String(ep.length).length);
+  // Mit Bereichen: je Bereich ein Unterordner „01 Küche“, „02 Turnhalle“ … (Nummern der Fotos laufen durch wie im PDF)
+  const gruppen = bereichOrdnen(ep), ordnerVon = new Map();
+  gruppen.filter((g) => g.name).forEach((g, k) => g.paare.forEach((p) => ordnerVon.set(p, `${String(k + 1).padStart(2, '0')} ${sauber(g.name, 50)}/`)));
   ep.forEach((p, i) => {
     const nr = String(i + 1).padStart(breite, '0');
     const t = p.titel ? ' ' + sauber(p.titel, 60) : '';
@@ -1417,7 +1546,7 @@ function dateiListe() {
       const f = fotoNachId.get(id);
       const heic = !f.ausPdf && (/\.(heic|heif)$/i.test(f.name) || !!f.anzeige);
       const endung = heic || f.ausPdf ? '.jpg' : (f.name.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase();
-      liste.push({ pfad: `${nr}${t} ${rolle}${endung}`, foto: f, heic });
+      liste.push({ pfad: `${ordnerVon.get(p) || ''}${nr}${t} ${rolle}${endung}`, foto: f, heic });
     }
   });
   return liste;
@@ -1426,7 +1555,7 @@ function dateiListe() {
 function bemerkungenDatei() {
   const ep = exportPaare(), breite = Math.max(2, String(ep.length).length);
   const zeilen = ep.map((p, i) => p.bemerkung && p.bemerkung.trim()
-    ? `${String(i + 1).padStart(breite, '0')} ${p.titel || ''}: ${p.bemerkung.trim()}`.replace(/ :/, ':') : null).filter(Boolean);
+    ? `${String(i + 1).padStart(breite, '0')} ${[p.bereich && p.bereich.trim(), p.titel].filter(Boolean).join(' – ')}: ${p.bemerkung.trim()}`.replace(/ :/, ':') : null).filter(Boolean);
   return zeilen.length ? new Blob(['\ufeff' + zeilen.join('\r\n') + '\r\n'], { type: 'text/plain' }) : null;
 }
 function infoDatei() {
@@ -1476,7 +1605,10 @@ $('#bKopie').onclick = async () => {
     if (vorhanden && !confirm(`Im Ordner „${unterName}“ liegen schon ${vorhanden} Dateien. Trotzdem speichern? (Gleichnamige werden ersetzt, andere bleiben.)`)) return;
     for (let i = 0; i < liste.length; i++) {
       status(`Speichere ${i + 1} / ${liste.length} …` + (liste[i].heic ? ' (iPhone-Foto wird in JPG umgewandelt)' : ''));
-      const h = await unter.getFileHandle(liste[i].pfad, { create: true });
+      const teile = liste[i].pfad.split('/');
+      let ordner = unter;
+      for (const t of teile.slice(0, -1)) ordner = await ordner.getDirectoryHandle(t, { create: true });
+      const h = await ordner.getFileHandle(teile.at(-1), { create: true });
       const w = await h.createWritable(); await w.write(await exportInhalt(liste[i])); await w.close();
     }
     const bem = bemerkungenDatei();
@@ -1547,9 +1679,8 @@ $('#bPdf').onclick = async () => {
   const farbeV = rgb(0.71, 0.33, 0.04), farbeN = rgb(0.08, 0.5, 0.24);
   const titel = pdfText($('#eTitel').value), unter = pdfText([$('#eObjekt').value, datumCH()].filter(Boolean).join('  ·  '));
   const oben = H - M - 46, unten = M + 20, zeileH = (oben - unten) / 2, spalteW = (W - 2 * M - LUECKE) / 2;
-  const seiten = Math.ceil(ep.length / 2);
   const projekt = { app: 'vorher-nachher', version: 1, titel: $('#eTitel').value, objekt: $('#eObjekt').value,
-    datum: $('#eDatum').value, unterordner: $('#eUnter').value, info, paare: [] };
+    datum: $('#eDatum').value, unterordner: $('#eUnter').value, info, bereiche: bereichReihe.slice(), paare: [] };
   const neueSeite = () => {
     const seite = doc.addPage([W, H]);
     seite.drawText(titel, { x: M, y: H - M - 16, size: 16, font: fett, color: dunkel });
@@ -1586,38 +1717,46 @@ $('#bPdf').onclick = async () => {
   };
   if (info.position === 'vorne') infoSeiten();
 
-  for (let s = 0; s < seiten; s++) {
-    const seite = neueSeite();
-
-    for (let r = 0; r < 2; r++) {
-      const i = s * 2 + r;
-      if (i >= ep.length) break;
-      status(`PDF: Paar ${i + 1} / ${ep.length} …`);
-      const p = ep[i], fa = fotoNachId.get(p.vorher), fb = fotoNachId.get(p.nachher);
-      const y0 = oben - r * zeileH;
-      seite.drawText(pdfText(`${i + 1}.  ${p.titel || ''}`).trim(), { x: M, y: y0 - 16, size: 11, font: fett, color: dunkel });
-      // Bemerkung (eigene Zeile(n) unter der Bezeichnung, höchstens 3)
-      const bem = pdfText(p.bemerkung || '').trim(), vor = 'Bemerkung: ', GR = 9.5;
-      let zeilen = bem ? umbrechen(bem, schrift, GR, W - 2 * M, W - 2 * M - fett.widthOfTextAtSize(vor, GR)) : [];
-      if (zeilen.length > 3) { zeilen = zeilen.slice(0, 3); zeilen[2] = zeilen[2].replace(/\s*\S*$/, ' …'); }
-      zeilen.forEach((z, k) => {
-        const y = y0 - 30 - k * 12, x = M + (k ? 0 : fett.widthOfTextAtSize(vor, GR));
-        if (!k) seite.drawText(vor, { x: M, y, size: GR, font: fett, color: rgb(0.55, 0.38, 0.05) });
-        seite.drawText(z, { x, y, size: GR, font: schrift, color: dunkel });
-      });
-      const extra = zeilen.length * 12;
-      const boxOben = y0 - 42 - extra, boxH = zeileH - 52 - extra;
-      const eintrag = { titel: p.titel || '', bemerkung: p.bemerkung || '' };
-      for (const [k, f, wort, farbe] of [[0, fa, 'VORHER', farbeV], [1, fb, 'NACHHER', farbeN]]) {
-        const x = M + k * (spalteW + LUECKE);
-        seite.drawText(wort, { x, y: y0 - 32 - extra, size: 9, font: fett, color: farbe });
-        const bild = await doc.embedJpg(await jpegFuerPdf(f));
-        eintrag[k ? 'nachher' : 'vorher'] = { name: f.name, zeit: f.zeit, bild: bild.ref.objectNumber };
-        const mass = Math.min(spalteW / bild.width, boxH / bild.height);
-        const bw = bild.width * mass, bh = bild.height * mass;
-        seite.drawImage(bild, { x: x + (spalteW - bw) / 2, y: boxOben - bh, width: bw, height: bh });
+  // Paare: 2 pro Seite; mit Bereichen beginnt jeder Bereich auf einer neuen Seite mit seinem Namen als Überschrift
+  const gruppen = bereichOrdnen(ep), mitBereichen = gruppen.some((g) => g.name);
+  const oben2 = oben - (mitBereichen ? 24 : 0), zeileH2 = (oben2 - unten) / 2;
+  let i = -1;
+  for (const g of gruppen) {
+    for (let s = 0; s < g.paare.length; s += 2) {
+      const seite = neueSeite();
+      if (mitBereichen) {
+        const kopf = pdfText(g.name || 'Weitere') + (s ? '  (Fortsetzung)' : '');
+        seite.drawText(kopf, { x: M, y: oben - 14, size: 14, font: fett, color: rgb(0.06, 0.46, 0.43) });
       }
-      projekt.paare.push(eintrag);
+      for (let r = 0; r < 2 && s + r < g.paare.length; r++) {
+        i++;
+        status(`PDF: Paar ${i + 1} / ${ep.length} …`);
+        const p = g.paare[s + r], fa = fotoNachId.get(p.vorher), fb = fotoNachId.get(p.nachher);
+        const y0 = oben2 - r * zeileH2, zeileH = zeileH2;
+        seite.drawText(pdfText(`${i + 1}.  ${p.titel || ''}`).trim(), { x: M, y: y0 - 16, size: 11, font: fett, color: dunkel });
+        // Bemerkung (eigene Zeile(n) unter der Bezeichnung, höchstens 3)
+        const bem = pdfText(p.bemerkung || '').trim(), vor = 'Bemerkung: ', GR = 9.5;
+        let zeilen = bem ? umbrechen(bem, schrift, GR, W - 2 * M, W - 2 * M - fett.widthOfTextAtSize(vor, GR)) : [];
+        if (zeilen.length > 3) { zeilen = zeilen.slice(0, 3); zeilen[2] = zeilen[2].replace(/\s*\S*$/, ' …'); }
+        zeilen.forEach((z, k) => {
+          const y = y0 - 30 - k * 12, x = M + (k ? 0 : fett.widthOfTextAtSize(vor, GR));
+          if (!k) seite.drawText(vor, { x: M, y, size: GR, font: fett, color: rgb(0.55, 0.38, 0.05) });
+          seite.drawText(z, { x, y, size: GR, font: schrift, color: dunkel });
+        });
+        const extra = zeilen.length * 12;
+        const boxOben = y0 - 42 - extra, boxH = zeileH - 52 - extra;
+        const eintrag = { titel: p.titel || '', bemerkung: p.bemerkung || '', bereich: p.bereich || '' };
+        for (const [k, f, wort, farbe] of [[0, fa, 'VORHER', farbeV], [1, fb, 'NACHHER', farbeN]]) {
+          const x = M + k * (spalteW + LUECKE);
+          seite.drawText(wort, { x, y: y0 - 32 - extra, size: 9, font: fett, color: farbe });
+          const bild = await doc.embedJpg(await jpegFuerPdf(f));
+          eintrag[k ? 'nachher' : 'vorher'] = { name: f.name, zeit: f.zeit, bild: bild.ref.objectNumber };
+          const mass = Math.min(spalteW / bild.width, boxH / bild.height);
+          const bw = bild.width * mass, bh = bild.height * mass;
+          seite.drawImage(bild, { x: x + (spalteW - bw) / 2, y: boxOben - bh, width: bw, height: bh });
+        }
+        projekt.paare.push(eintrag);
+      }
     }
   }
   if (info.position === 'hinten') infoSeiten();

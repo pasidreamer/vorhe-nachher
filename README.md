@@ -52,6 +52,15 @@ Der Regler „mehr Paare ↔ nur sichere“ verschiebt die Schwelle.
   (oder gar nicht), im Ordner/ZIP als `Informationsblatt.txt`, und beim Wieder-Öffnen des Berichts wiederhergestellt.
 - Vorschläge für die Punkte pflegt man im Dialog „Bezeichnungen“ (dritte Liste).
 
+## Bereiche (grosse Objekte)
+
+- Jedes Paar hat ein Feld „Bereich“ (z.B. Küche, Turnhalle, WC / Nasszellen). Vorschläge: zuerst die im Einsatz schon
+  benutzten Bereiche, dann die eigene Liste (Dialog „Bezeichnungen“).
+- „☑ Mehrere markieren“: Paare ankreuzen → unten Bereich eintragen → „Bereich zuweisen“ (oder „Für Kunden auswählen“).
+- „Für Kunden ausgewählt“ zeigt die Paare nach Bereich gruppiert; Bereiche und Paare mit Pfeilen umsortieren.
+- PDF: jeder Bereich beginnt auf einer neuen Seite mit seinem Namen. Ordner/ZIP: Unterordner „01 Küche“, „02 Turnhalle“ …,
+  die Nummern der Fotos laufen durch wie im PDF.
+
 ## Speichern
 
 - **PDF-Bericht**: zwei Paare pro A4-Seite, Vorher links, Nachher rechts, mit Überschrift, Objekt, Datum.
