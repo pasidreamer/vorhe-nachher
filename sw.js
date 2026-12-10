@@ -3,7 +3,7 @@
 // nach 3 Sekunden ohne Antwort die gespeicherte Kopie nehmen.
 // Nach Änderungen an den Dateien: VERSION um eins erhöhen.
 
-const VERSION = 'vorher-nachher-v13';
+const VERSION = 'vorher-nachher-v14';
 const DATEIEN = [
   './',
   './index.html',

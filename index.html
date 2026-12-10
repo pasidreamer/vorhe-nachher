@@ -126,11 +126,19 @@ dialog .wahl label { display: flex; align-items: center; gap: 8px; margin: 0; co
 .ikon:hover { background: #eef1f4; color: var(--text); }
 .ikon svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bilder { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: center; }
+/* Im Paar: das ganze Foto in seinem echten Format (Hoch-/Querformat) – so wie es im PDF erscheint.
+   Beschriftungen liegen über und unter dem Foto, nicht darauf. */
+.bilder .foto { background: #1f2630; padding-top: 30px; }
+.bilder .foto img { aspect-ratio: auto; height: auto; max-height: min(72vh, 720px); }
+.bilder .foto figcaption { position: static; background: #1f2630; padding: 5px 8px; }
+.bilder .foto .rolle { top: 5px; }
+.bilder .foto .klasse { top: 4px; }
+#paare.gross { grid-template-columns: 1fr; max-width: 1150px; margin: 0 auto; }
 .zwischen { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.3; }
 .zwischen svg { width: 22px; height: 22px; stroke: #9aa5b3; fill: none; stroke-width: 2; display: block; margin: 0 auto 2px; }
 
 .foto { position: relative; margin: 0; border-radius: 10px; overflow: hidden; background: #e7ebef; cursor: pointer; outline: 3px solid transparent; outline-offset: -3px; }
-.foto img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; pointer-events: none; }
+.foto img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #1f2630; pointer-events: none; }
 .foto figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 5px; font-size: 11px; color: #fff;
   background: linear-gradient(transparent, rgba(0,0,0,.65)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .foto .rolle { position: absolute; top: 6px; left: 6px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: #fff; padding: 2px 8px; border-radius: 6px; }
@@ -575,19 +583,19 @@ async function fotoLesen(datei) {
   const ordner = pfad.includes('/') ? pfad.slice(0, pfad.lastIndexOf('/')) : '';
   const exif = datei.vnAusPdf ? datei.vnZeit : await exifZeit(datei).catch(() => null);
   let bild, anzeige = null;
-  try { bild = await createImageBitmap(datei, { resizeWidth: 480, resizeQuality: 'medium' }); }
+  try { bild = await createImageBitmap(datei, { resizeWidth: 1000, resizeQuality: 'high' }); }
   catch (err) {
     if (!(await istHeic(datei))) throw err;
     // HEIC (iPhone): Browser kann es nicht selbst -> auf dem Gerät in JPG umwandeln
     anzeige = await heicUmwandeln(datei);
-    bild = await createImageBitmap(anzeige, { resizeWidth: 480, resizeQuality: 'medium' });
+    bild = await createImageBitmap(anzeige, { resizeWidth: 1000, resizeQuality: 'high' });
   }
   const c = document.createElement('canvas');
   c.width = bild.width; c.height = bild.height;
   c.getContext('2d').drawImage(bild, 0, 0);
   const merk = merkmale(bild);
   bild.close();
-  const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.82));
+  const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.88));
   return {
     id: naechsteId++, datei, anzeige, name: datei.name, ordner, quelle: quelleAusName(datei.name),
     ausPdf: !!datei.vnAusPdf, klasseHand: datei.vnKlasse,
@@ -1054,6 +1062,7 @@ function darstellen() {
   const imPaar = new Set(paare.flatMap((p) => [p.vorher, p.nachher]));
   const pool = fotos.filter((f) => !imPaar.has(f.id));
   $('#zPaare').textContent = paare.length;
+  $('#paare').classList.toggle('gross', nurAuswahl);
   $('#zAuswahl').textContent = paare.filter((p) => p.gewaehlt).length;
   $('#fAlle').classList.toggle('an', !nurAuswahl);
   $('#fAuswahl').classList.toggle('an', nurAuswahl);
